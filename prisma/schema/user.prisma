@@ -8,6 +8,7 @@ model User {
     phoneNo             String?
     address             String?
     password            String?
+    dateOfBirth         DateTime?
     stripeCustomerId    String?              @unique
     cards               CardDetails[]
     accounts            Account[]
