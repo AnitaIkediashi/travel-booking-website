@@ -66,7 +66,7 @@ export const EmailRow = ({
               label="Add another email"
               icon={<AddCircleSmallIcon />}
               disabled
-              className="h-12 md:w-[185px] w-full flex items-center justify-center gap-1 text-xs md:text-sm rounded-sm border border-mint-green-100 opacity-60 cursor-not-allowed"
+              className="h-12 md:w-[185px] w-full flex items-center justify-center gap-1 text-xs md:text-sm rounded-sm border border-mint-green-100 cursor-not-allowed"
             />
             <Button
               label="Change"

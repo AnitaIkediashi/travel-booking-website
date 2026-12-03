@@ -92,7 +92,7 @@ export const EditableRow = ({
           className={`${inputClass} mt-1 md:max-w-md`}
         />
       ) : (
-        <p className="text-lg md:text-xl font-semibold wrap-break-word">
+        <p className={`text-lg md:text-xl font-semibold wrap-break-word ${field === 'name' ? 'capitalize' : ''}`}>
           {display ?? value ?? "N/A"}
         </p>
       )}
