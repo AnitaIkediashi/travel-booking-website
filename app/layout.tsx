@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { AuthProvider } from "@/lib/auth-context";
 import "react-phone-number-input/style.css";
+import { getProfile } from "@/lib/get_profile";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -23,10 +24,13 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await getServerSession(authOptions);
+  const profile = session?.user?.id ? await getProfile(session.user.id) : null;
   return (
     <html lang="en">
       <body className={`${montserrat.variable}  antialiased min-h-screen`}>
-        <AuthProvider session={session}>{children}</AuthProvider>
+        <AuthProvider session={session} profile={profile}>
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

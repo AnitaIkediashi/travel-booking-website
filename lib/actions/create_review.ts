@@ -22,7 +22,8 @@ export async function createReview(
 ): Promise<CreateReviewResult> {
   // Never trust the client: check the session on the server too
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  const userId = session?.user?.id;
+  if (!userId) {
     return { ok: false, error: "You must be signed in to leave a review." };
   }
 
@@ -45,7 +46,11 @@ export async function createReview(
   });
   if (!hotel) return { ok: false, error: "Hotel not found." };
 
-  const userId = session.user.id;
+  // The name is no longer in the session, so read it from the DB
+  const dbUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true },
+  });
 
   const existing = await prisma.reviews.findUnique({
     where: { user_id_hotel_id: { user_id: userId, hotel_id: hotelId } },
@@ -60,7 +65,7 @@ export async function createReview(
       data: {
         hotel_id: hotelId,
         user_id: userId,
-        customer_name: session.user.name ?? "Guest",
+        customer_name: dbUser?.name ?? "Guest",
         category,
         feedback: trimmed,
         submit_time: new Date(),
@@ -78,8 +83,6 @@ export async function createReview(
     return { ok: false, error: "Something went wrong. Please try again." };
   }
 
-  revalidatePath(
-    `${HOTEL_DETAIL_PATH}/${hotel.id}-${hotel.token}`,
-  );
+  revalidatePath(`${HOTEL_DETAIL_PATH}/${hotel.id}-${hotel.token}`);
   return { ok: true };
 }

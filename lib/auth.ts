@@ -1,4 +1,5 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
+import type { JWT } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -12,38 +13,9 @@ export const authOptions: NextAuthOptions = {
 
   session: {
     strategy: "jwt",
-
-    /**
-     * The maximum lifespan of the session in seconds.
-     *
-     * **How this works under the hood:**
-     * NextAuth stores an expiry timestamp directly inside the encrypted JWT itself
-     * (not in server-side session storage). Every time `getServerSession` or `useSession`
-     * reads the cookie, the library checks whether `now > expiry`.
-     *
-     * - If expired, the session is treated as invalid and the user is effectively logged out.
-     * - The next protected request or page load will treat them as unauthenticated.
-     *
-     * @default 2592000 (30 days in seconds)
-     * @see updateAge to control how often this window rolls forward.
-     */
+    // Hard lifespan of the session (30 days)
     maxAge: 30 * 24 * 60 * 60,
-
-    /**
-     * Controls how often the session expiry gets pushed forward while the user is active.
-     *
-     * **How this works under the hood:**
-     * - With `updateAge: 24 * 60 * 60` (24h), NextAuth checks if 24 hours have passed since
-     *   the JWT was last re-encoded. If active, it issues a fresh cookie extending `maxAge`.
-     *   An active user gets a rolling 30-day window from their last visit, while an
-     *   inactive user hits the hard 30-day cutoff and is logged out.
-     *
-     * - Setting `updateAge: 0` refreshes the session token and writes a new cookie on **every request**.
-     *
-     * @default 86400 (24 hours in seconds)
-     * @note For a true non-rolling expiry (a hard 30 days from initial login regardless of activity),
-     * implement custom `jwt()` logic checking `token.iat` against a fixed cutoff instead.
-     */
+    // Active users get the expiry pushed forward at most once every 24h
     updateAge: 24 * 60 * 60,
   },
 
@@ -73,41 +45,39 @@ export const authOptions: NextAuthOptions = {
           credentials.password,
           user.password,
         );
-
         if (!passwordMatch) return null;
 
+        // Only what the token needs. No name, email or phone.
         return {
           id: user.id,
-          name: user.name,
-          email: user.email,
-          phoneNo: user.phoneNo,
           image: user.image,
-          coverImage: user.coverImage
+          coverImage: user.coverImage,
         };
       },
     }),
   ],
 
   callbacks: {
-    // Stamp DB user id + phoneNo onto the JWT on first sign-in, and
-    // refresh phoneNo from the DB on every subsequent request so
-    // profile edits (e.g. from a settings page) show up without
-    // forcing the user to log out/in again.
     async jwt({ token, user }) {
+      // First sign-in: stamp the DB user id onto the token
       if (user) {
         token.id = user.id;
-        token.phoneNo = user.phoneNo ?? null;
-        token.picture = user.image ?? null;
-        token.coverImage = user.coverImage ?? null
-        return token;
       }
 
+      // NextAuth copies name/email into the token by default (Google too).
+      // Remove them so personal info never lives in the cookie.
+      delete token.name;
+      delete token.email;
+
+      // Sessions issued before this change may still carry phoneNo
+      delete (token as JWT & { phoneNo?: unknown }).phoneNo;
+
+      // Keep image URLs fresh from the DB on every request
       if (token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { phoneNo: true, image: true, coverImage: true },
+          select: { image: true, coverImage: true },
         });
-        token.phoneNo = dbUser?.phoneNo ?? null;
         token.picture = dbUser?.image ?? null;
         token.coverImage = dbUser?.coverImage ?? null;
       }
@@ -115,11 +85,9 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
 
-    // Expose token.id / token.phoneNo on the session object for client + server use
     async session({ session, token }) {
-      if (token?.id && session.user) {
+      if (token.id && session.user) {
         session.user.id = token.id;
-        session.user.phoneNo = token.phoneNo ?? null;
         session.user.coverImage = token.coverImage ?? null;
       }
       return session;

@@ -118,3 +118,26 @@ export const contactInfoSchema = z.object({
 });
 
 export type ContactInfoSchema = z.infer<typeof contactInfoSchema>;
+
+export const FIELD_SCHEMAS = {
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name is too short")
+    .max(80, "Name is too long"),
+  phoneNo: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9\s-]{7,15}$/, "Enter a valid phone number"),
+  address: z
+    .string()
+    .trim()
+    .min(5, "Address is too short")
+    .max(200, "Address is too long"),
+  dateOfBirth: z.string().refine((v) => {
+    const d = new Date(v);
+    return (
+      !Number.isNaN(d.getTime()) && d < new Date() && d.getFullYear() > 1900
+    );
+  }, "Enter a valid date of birth"),
+} as const;
