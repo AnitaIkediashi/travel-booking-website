@@ -36,7 +36,6 @@ const Meta = ({
   icon?: ReactNode;
 }) => (
   <div className="flex items-center gap-2">
-    {/* pass your mint-green icons from components/icons */}
     <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-mint-green-100">
       {icon}
     </span>
@@ -50,9 +49,9 @@ const Meta = ({
 const cardClass =
   "flex flex-col md:flex-row md:items-center gap-4 md:gap-6 rounded-sm bg-white p-4 shadow-light";
 const downloadClass =
-  "h-10 flex items-center rounded-sm bg-mint-green-300 px-4 text-xs font-medium";
+  "h-12 flex items-center rounded-sm bg-mint-green-100 px-4 text-xs font-medium";
 const arrowClass =
-  "flex size-10 items-center justify-center rounded-sm border border-mint-green-100";
+  "flex size-12 items-center justify-center rounded-sm border border-mint-green-100";
 
 export const FlightCard = ({ booking }: { booking: FlightHistoryItem }) => {
   const segments = booking.flightOffer.segments;
