@@ -3,16 +3,16 @@ import { AccountTabs } from "@/components/sections/accounts/account_tabs";
 import { HistoryPanel } from "@/components/sections/accounts/history_panel";
 import { PaymentsPanel } from "@/components/sections/accounts/payments_panel";
 import { ProfileHeader } from "@/components/sections/accounts/profile_header";
-import { HistoryType, Tab, TAB_LABELS, VALID_HISTORY_TYPES, VALID_TABS } from "@/types/account_type";
+import { HistoryType, HistoryWhen, Tab, TAB_LABELS, VALID_HISTORY_TYPES, VALID_HISTORY_WHEN, VALID_TABS } from "@/types/account_type";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 const AccountPage = async ({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; type?: string }>;
+  searchParams: Promise<{ tab?: string; type?: string; when?: string }>;
 }) => {
-  const { tab, type } = await searchParams;
+  const { tab, type, when } = await searchParams;
 
   if (!VALID_TABS.includes(tab as Tab)) redirect("/account-flow?tab=account");
 
@@ -24,6 +24,12 @@ const AccountPage = async ({
     ? (type as HistoryType)
     : "flights";
 
+  const historyWhen: HistoryWhen = VALID_HISTORY_WHEN.includes(
+    when as HistoryWhen,
+  )
+    ? (when as HistoryWhen)
+    : "upcoming";
+
   const items = VALID_TABS.map((id) => ({
     id,
     label: TAB_LABELS[id],
@@ -34,11 +40,13 @@ const AccountPage = async ({
       <ProfileHeader />
       <AccountTabs items={items} active={activeTab} />
       <Suspense
-        key={`${activeTab}-${historyType}`}
-        fallback={<div>Loading…</div>}
+        key={`${activeTab}-${historyType}-${historyWhen}`}
+        fallback={<div className="py-16 text-center">Loading…</div>}
       >
         {activeTab === "account" && <AccountPanel />}
-        {activeTab === "history" && <HistoryPanel type={historyType} />}
+        {activeTab === "history" && (
+          <HistoryPanel type={historyType} when={historyWhen} />
+        )}
         {activeTab === "payments" && <PaymentsPanel />}
       </Suspense>
     </div>
