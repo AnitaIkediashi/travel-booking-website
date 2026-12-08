@@ -12,7 +12,7 @@ type Props = {
   label: string;
   field: EditableField;
   value: string | null;
-  display?: string; // formatted value (e.g. dates)
+  display?: string;
   inputType?: "text" | "tel" | "date";
 };
 

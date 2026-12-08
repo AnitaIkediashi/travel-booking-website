@@ -1,5 +1,7 @@
 import { prisma } from "./prisma";
 
+export type ExtraEmail = { id: string; email: string; verified: boolean };
+
 export type Profile = {
   id: string;
   name: string | null;
@@ -10,10 +12,11 @@ export type Profile = {
   image: string | null;
   coverImage: string | null;
   hasPassword: boolean;
+  emails: ExtraEmail[];
 };
 
 export async function getProfile(userId: string): Promise<Profile | null> {
-  const u = await prisma.user.findUnique({
+  const dbUser = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       id: true,
@@ -25,14 +28,19 @@ export async function getProfile(userId: string): Promise<Profile | null> {
       image: true,
       coverImage: true,
       password: true,
+      emails: {
+        select: { id: true, email: true, verified: true },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
-  if (!u) return null;
+  if (!dbUser) return null;
 
-  const { password, dateOfBirth, ...rest } = u;
+  const { dateOfBirth, ...rest } = dbUser;
   return {
     ...rest,
     dateOfBirth: dateOfBirth?.toISOString().slice(0, 10) ?? null,
-    hasPassword: !!password, // never send the hash to the client
+    hasPassword: Boolean(dbUser.password),
+    emails: dbUser.emails,
   };
 }

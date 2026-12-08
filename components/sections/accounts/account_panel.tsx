@@ -24,7 +24,11 @@ export const AccountPanel = () => {
       </h3>
       <BoxShadow className="px-6 py-8 w-full shadow-light flex flex-col gap-y-8">
         <EditableRow label="name" field="name" value={user.name} />
-        <EmailRow email={user.email} hasPassword={user.hasPassword} />
+        <EmailRow
+          email={user.email}
+          hasPassword={user.hasPassword}
+          extraEmails={user.emails}
+        />
         <PasswordRow hasPassword={user.hasPassword} />
         <EditableRow
           label="phone number"

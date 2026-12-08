@@ -7,11 +7,13 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../auth";
 import { prisma } from "../prisma";
 import { FIELD_SCHEMAS } from "../zod_schema";
+import { Prisma } from "@/app/generated/prisma/client";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
-
 export type EditableField = keyof typeof FIELD_SCHEMAS;
+
+const MAX_EXTRA_EMAILS = 5;
 
 async function getUserId(): Promise<string | null> {
   const session = await getServerSession(authOptions);
@@ -148,6 +150,74 @@ export async function changeEmail(
     });
   } catch (e) {
     console.error("changeEmail failed", e);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function addEmail(rawEmail: string): Promise<ActionResult> {
+  const userId = await getUserId();
+  if (!userId) return { ok: false, error: "Please sign in again." };
+
+  const parsed = z.email().safeParse(rawEmail.trim().toLowerCase());
+  if (!parsed.success) return { ok: false, error: "Enter a valid email." };
+  const email = parsed.data;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+  if (!user) return { ok: false, error: "User not found." };
+
+  if (email === user.email.toLowerCase()) {
+    return { ok: false, error: "That is already your primary email." };
+  }
+
+  const [count, takenByUser] = await Promise.all([
+    prisma.userEmail.count({ where: { userId } }),
+    prisma.user.findUnique({ where: { email }, select: { id: true } }),
+  ]);
+
+  if (count >= MAX_EXTRA_EMAILS) {
+    return {
+      ok: false,
+      error: `You can add up to ${MAX_EXTRA_EMAILS} extra emails.`,
+    };
+  }
+  if (takenByUser) {
+    return { ok: false, error: "That email is already in use." };
+  }
+
+  try {
+    await prisma.userEmail.create({ data: { userId, email } });
+  } catch (e) {
+    // unique constraint on UserEmail.email: someone else added it first
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
+      return { ok: false, error: "That email is already in use." };
+    }
+    console.error("addEmail failed", e);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+
+  // TODO: send a verification email and set `verified` when confirmed
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeEmail(id: string): Promise<ActionResult> {
+  const userId = await getUserId();
+  if (!userId) return { ok: false, error: "Please sign in again." };
+
+  try {
+    // scoped by userId so nobody can delete another user's email
+    await prisma.userEmail.deleteMany({ where: { id, userId } });
+  } catch (e) {
+    console.error("removeEmail failed", e);
     return { ok: false, error: "Something went wrong. Please try again." };
   }
 

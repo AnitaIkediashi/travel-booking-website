@@ -28,10 +28,10 @@ model Currency {
 }
 
 model Hotels {
-    id          String    @id @default(uuid())
+    id          String           @id @default(uuid())
     name        String
-    created_at  DateTime  @default(now())
-    updated_at  DateTime  @updatedAt
+    created_at  DateTime         @default(now())
+    updated_at  DateTime         @updatedAt
     longitude   Float
     latitude    Float
     description String
@@ -44,7 +44,7 @@ model Hotels {
     reviews     Reviews[]
     rules       Rules[]
     rooms       Rooms[]
-    favourites   HotelFavourite[]
+    favourites  HotelFavourite[]
 
     @@map("hotels")
 }
@@ -152,7 +152,10 @@ model HotelBooking {
     room_fee_total  Decimal?           @db.Decimal(10, 2) // base + tax - discount for the stay (the amount to pay)
     booking_rooms   BookingRooms[]
     guests          Guest[]
+    userId          String?
+    user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+    @@index([userId])
     @@map("hotel_booking")
 }
 
@@ -195,32 +198,31 @@ enum HotelBookingStatus {
 }
 
 model HotelRecentSearch {
-  id               String   @id @default(uuid())
-  ownerId          String   // userId if logged in, otherwise the guest cookie id
-  destination      String
-  destinationType  String?
-  destinationValue String?
-  checkIn          String?
-  checkOut         String?
-  adults           Int?
-  children         Int?
-  rooms            Int?
-  updatedAt        DateTime @updatedAt
+    id               String   @id @default(uuid())
+    ownerId          String // userId if logged in, otherwise the guest cookie id
+    destination      String
+    destinationType  String?
+    destinationValue String?
+    checkIn          String?
+    checkOut         String?
+    adults           Int?
+    children         Int?
+    rooms            Int?
+    updatedAt        DateTime @updatedAt
 
-  @@unique([ownerId, destination])
-  @@index([ownerId, updatedAt])
-
-  @@map("hotel_recent_searches")
+    @@unique([ownerId, destination])
+    @@index([ownerId, updatedAt])
+    @@map("hotel_recent_searches")
 }
 
 model HotelFavourite {
-  id        String   @id @default(uuid())
-  ownerId   String  
-  hotel_id  String
-  createdAt DateTime @default(now())
-  hotel     Hotels   @relation(fields: [hotel_id], references: [id], onDelete: Cascade)
+    id        String   @id @default(uuid())
+    ownerId   String
+    hotel_id  String
+    createdAt DateTime @default(now())
+    hotel     Hotels   @relation(fields: [hotel_id], references: [id], onDelete: Cascade)
 
-  @@unique([ownerId, hotel_id])
-  @@index([ownerId, createdAt])
-  @@map("hotel_favourites")
+    @@unique([ownerId, hotel_id])
+    @@index([ownerId, createdAt])
+    @@map("hotel_favourites")
 }
