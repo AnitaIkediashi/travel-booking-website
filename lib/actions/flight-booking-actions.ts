@@ -29,6 +29,8 @@ type SaveContactInfoResult =
     };
 
 export async function createBookingAction(formData: FormData) {
+   const session = await getServerSession(authOptions);
+   const userId = session?.user?.id ?? null;
   const str = (k: string) => String(formData.get(k) ?? "");
   const num = (k: string) => Number(formData.get(k) ?? 0);
 
@@ -54,6 +56,7 @@ export async function createBookingAction(formData: FormData) {
 
   const booking = await prisma.booking.create({
     data: {
+      userId,
       flight_offer_id: offer.id,
       total_travelers: total,
       adults,

@@ -67,6 +67,7 @@ export const getFlightHistory = async (
       },
     },
     include: flightInclude,
+    orderBy: { created_at: "desc" },
   });
 
   const departure = (b: FlightHistoryItem) =>
@@ -93,6 +94,7 @@ export const getStayHistory = async (
       },
     },
     include: stayInclude,
+    orderBy: { created_at: "desc" },
   });
 
   const checkIn = (b: StayHistoryItem) =>

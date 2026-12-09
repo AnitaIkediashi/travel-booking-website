@@ -32,6 +32,8 @@ type CreateBookingInput = Pick<
 };
 
 export async function createHotelBooking(input: CreateBookingInput) {
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id ?? null;
   const { roomId } = input;
   const adults = Math.min(Math.max(Math.trunc(input.adults) || 1, 1), 10);
   const children = Math.min(Math.max(Math.trunc(input.children) || 0, 0), 10);
@@ -91,6 +93,7 @@ export async function createHotelBooking(input: CreateBookingInput) {
 
         return tx.hotelBooking.create({
           data: {
+            userId,
             status: "IN_PROGRESS",
             total_guests: adults + children,
             adults,

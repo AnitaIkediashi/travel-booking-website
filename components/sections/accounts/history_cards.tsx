@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { FlightHistoryItem, StayHistoryItem } from "@/lib/get_history";
+import { TimeIcon } from "@/components/icons/time";
+import { BuildingSingleIcon } from "@/components/icons/building_single";
 
 // Dates are shown exactly as stored (UTC), with no timezone shift
 const shortDate = new Intl.DateTimeFormat("en-GB", {
@@ -36,7 +38,7 @@ const Meta = ({
   icon?: ReactNode;
 }) => (
   <div className="flex items-center gap-2">
-    <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-mint-green-100">
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-mint-green-40">
       {icon}
     </span>
     <div className="leading-tight">
@@ -163,15 +165,18 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-6 gap-y-2 md:border-l md:pl-6">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-2 md:border-l border-l-mint-green-70 md:pl-6">
         <Meta
           label="Check-in time"
           value={rule?.checkin_time ?? clock.format(first.checkin_time)}
+          icon={<TimeIcon />}
+
         />
-        <Meta label="Room no." value="On arrival" />
+        <Meta label="Room no." value="On arrival" icon={<BuildingSingleIcon />} />
         <Meta
           label="Check-out time"
           value={rule?.checkout_time ?? clock.format(checkout)}
+          icon={<TimeIcon />}
         />
       </div>
 
