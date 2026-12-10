@@ -200,14 +200,14 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
 
       <div className="flex items-center gap-3 md:ml-auto">
         <a
-          href={`/api/tickets/stays/${booking.id}`}
+          href={`/api/tickets/hotel/${booking.id}`}
           download
           className={downloadClass}
         >
           Download Ticket
         </a>
         <Link
-          href={`/account-flow/stays/${booking.id}`}
+          href={`/account-flow/hotel/${booking.id}`}
           aria-label="View stay details"
           className={arrowClass}
         >
