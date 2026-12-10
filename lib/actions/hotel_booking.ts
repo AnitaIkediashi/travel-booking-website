@@ -298,7 +298,11 @@ export async function confirmHotelBookingAndNotify(
     // Only flip IN_PROGRESS -> CONFIRMED once, even with concurrent calls
     const updated = await prisma.hotelBooking.updateMany({
       where: { id: bookingId, status: "IN_PROGRESS" },
-      data: { status: "CONFIRMED", hold_expires_at: null },
+      data: {
+        status: "CONFIRMED",
+        hold_expires_at: null,
+        payment_intent_id: paymentIntentId,
+      },
     });
     if (updated.count === 0) return { success: true, alreadyConfirmed: true };
 

@@ -27,7 +27,8 @@ export type FlightHistoryItem = Prisma.BookingGetPayload<{
   include: typeof flightInclude;
 }>;
 
-const stayInclude = {
+export const stayInclude = {
+  guests: { orderBy: { guest_index: "asc" } },
   booking_rooms: {
     orderBy: { checkin_time: "asc" },
     include: {

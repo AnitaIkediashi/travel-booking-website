@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { FlightHistoryItem, StayHistoryItem } from "@/lib/get_history";
 import { TimeIcon } from "@/components/icons/time";
 import { BuildingSingleIcon } from "@/components/icons/building_single";
+import { CalenderIcon } from "@/components/icons/calender";
+import { WideSeatTypeIcon } from "@/components/icons/wide_seat_type";
 
 // Dates are shown exactly as stored (UTC), with no timezone shift
 const shortDate = new Intl.DateTimeFormat("en-GB", {
@@ -99,10 +101,23 @@ export const FlightCard = ({ booking }: { booking: FlightHistoryItem }) => {
         <Meta
           label="Date"
           value={shortDate.format(first.departure_time).replaceAll("/", "-")}
+          icon={<CalenderIcon />}
         />
-        <Meta label="Gate" value={gate ?? "TBA"} />
-        <Meta label="Flight time" value={formatDuration(totalMins)} />
-        <Meta label="Seat no." value={seats || "TBA"} />
+        <Meta
+          label="Gate"
+          value={gate ?? "TBA"}
+          icon={<BuildingSingleIcon />}
+        />
+        <Meta
+          label="Flight time"
+          value={formatDuration(totalMins)}
+          icon={<TimeIcon />}
+        />
+        <Meta
+          label="Seat no."
+          value={seats || "TBA"}
+          icon={<WideSeatTypeIcon fillColor="#8DD3BB" />}
+        />
       </div>
 
       <div className="flex items-center gap-3 md:ml-auto">
@@ -170,9 +185,12 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
           label="Check-in time"
           value={rule?.checkin_time ?? clock.format(first.checkin_time)}
           icon={<TimeIcon />}
-
         />
-        <Meta label="Room no." value="On arrival" icon={<BuildingSingleIcon />} />
+        <Meta
+          label="Room no."
+          value="On arrival"
+          icon={<BuildingSingleIcon />}
+        />
         <Meta
           label="Check-out time"
           value={rule?.checkout_time ?? clock.format(checkout)}

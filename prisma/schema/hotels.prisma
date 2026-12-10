@@ -135,25 +135,26 @@ model BookingRooms {
 }
 
 model HotelBooking {
-    id              String             @id @default(uuid())
-    status          HotelBookingStatus @default(IN_PROGRESS)
-    total_guests    Int
-    adults          Int                @default(1)
-    children        Int                @default(0)
-    hold_expires_at DateTime?
-    created_at      DateTime           @default(now())
-    updated_at      DateTime           @updatedAt
-    contact_email   String?
-    contact_phoneNo String?
-    currency_symbol String             @default("$")
-    currency_code   String             @default("USD")
-    room_base_total Decimal?           @db.Decimal(10, 2)
-    room_tax_total  Decimal?           @db.Decimal(10, 2)
-    room_fee_total  Decimal?           @db.Decimal(10, 2) // base + tax - discount for the stay (the amount to pay)
-    booking_rooms   BookingRooms[]
-    guests          Guest[]
-    userId          String?
-    user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+    id                String             @id @default(uuid())
+    status            HotelBookingStatus @default(IN_PROGRESS)
+    total_guests      Int
+    adults            Int                @default(1)
+    children          Int                @default(0)
+    hold_expires_at   DateTime?
+    created_at        DateTime           @default(now())
+    updated_at        DateTime           @updatedAt
+    contact_email     String?
+    contact_phoneNo   String?
+    currency_symbol   String             @default("$")
+    currency_code     String             @default("USD")
+    room_base_total   Decimal?           @db.Decimal(10, 2)
+    room_tax_total    Decimal?           @db.Decimal(10, 2)
+    room_fee_total    Decimal?           @db.Decimal(10, 2) // base + tax - discount for the stay (the amount to pay)
+    booking_rooms     BookingRooms[]
+    guests            Guest[]
+    userId            String?
+    user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+    payment_intent_id String?            @unique
 
     @@index([userId])
     @@map("hotel_booking")

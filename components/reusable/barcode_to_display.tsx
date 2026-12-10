@@ -2,7 +2,7 @@
 
 import Barcode from "react-barcode";
 
-export const BarcodeDisplay = ({ value }: { value: string }) => {
+export const BarcodeDisplay = ({ value }: { value: string | null }) => {
   if (!value) return null;
 
   return (

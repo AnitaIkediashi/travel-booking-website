@@ -7,7 +7,6 @@ import { HotelTicket } from "./hotel_ticket";
 
 
 export type HotelBookingSuccessProps = {
-  paymentIntentId: string;
   booking: {
     id: string;
     currencySymbol: string;
@@ -21,11 +20,11 @@ export type HotelBookingSuccessProps = {
       checkin: Date;
       checkout: Date;
     }[];
+    paymentIntentId: string;
   };
 };
 
 export const HotelBookingSuccess = async ({
-  paymentIntentId,
   booking,
 }: HotelBookingSuccessProps) => {
   const { hotel, rooms, guestNames } = booking;
@@ -67,7 +66,7 @@ export const HotelBookingSuccess = async ({
     city: hotel.city,
     country: hotel.country,
     location,
-    paymentIntentId,
+    paymentIntentId: booking.paymentIntentId,
     totalGuests: guestNames.length,
     totalRooms: rooms.length,
     totalPrice: booking.total,

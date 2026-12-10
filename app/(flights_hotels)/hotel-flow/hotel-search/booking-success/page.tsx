@@ -6,7 +6,7 @@ import { classStyle } from "@/utils/inputClassName";
 type HotelPayload = {
   flowType: "hotel";
   bookingId: string | undefined;
-  paymentIntentId: string;
+  // paymentIntentId: string;
 };
 
 const HotelBookingSuccessPage = async ({
@@ -27,7 +27,7 @@ const HotelBookingSuccessPage = async ({
     where: { id: payload.bookingId },
     include: {
       guests: { orderBy: { guest_index: "asc" } },
-      booking_rooms: { include: { room: { include: { hotel: true } } } },
+      booking_rooms: { include: { room: { include: { hotel: true } } } },    
     },
   });
 
@@ -37,7 +37,6 @@ const HotelBookingSuccessPage = async ({
 
   return (
     <HotelBookingSuccess
-      paymentIntentId={payload.paymentIntentId}
       booking={{
         id: booking.id,
         currencySymbol: booking.currency_symbol,
@@ -51,6 +50,7 @@ const HotelBookingSuccessPage = async ({
           checkin: br.checkin_time,
           checkout: br.checkout_time,
         })),
+        paymentIntentId: booking.payment_intent_id ?? booking.id,
       }}
     />
   );

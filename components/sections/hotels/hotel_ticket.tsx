@@ -21,7 +21,7 @@ type RoomDetail = {
   nights: number;
 };
 
-type HotelTicketInfo = {
+export type HotelTicketInfo = {
   hotelName: string;
   city: string;
   country: string;
