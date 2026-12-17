@@ -285,3 +285,113 @@ export async function processPaymentWithSavedCard(
     return { success: false, message: "Payment failed. Please try again." };
   }
 }
+
+// this to save a card without making a payment, for example when a user wants to save a card for future use without making an immediate payment. This is useful for scenarios where users want to store their card details securely for later transactions.
+const getOrCreateCustomer = async (userId: string) => {
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { stripeCustomerId: true, email: true },
+  });
+  if (user.stripeCustomerId) return user.stripeCustomerId;
+
+  const customer = await stripe.customers.create({
+    email: user.email,
+    metadata: { userId },
+  });
+  await prisma.user.update({
+    where: { id: userId },
+    data: { stripeCustomerId: customer.id },
+  });
+  return customer.id;
+};
+
+export async function createSetupIntent() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return { success: false as const };
+
+  try {
+    const setupIntent = await stripe.setupIntents.create({
+      customer: await getOrCreateCustomer(session.user.id),
+      payment_method_types: ["card"],
+      usage: "off_session",
+    });
+    return { success: true as const, clientSecret: setupIntent.client_secret };
+  } catch (error) {
+    console.error("Setup Intent Error:", error);
+    return { success: false as const };
+  }
+}
+
+export async function saveCardFromSetup(
+  setupIntentId: string,
+  cardName: string,
+  country: string,
+) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return { success: false, message: "Please sign in." };
+  const userId = session.user.id;
+
+  try {
+    const intent = await stripe.setupIntents.retrieve(setupIntentId, {
+      expand: ["payment_method"],
+    });
+    const pm = intent.payment_method as Stripe.PaymentMethod | null;
+    const customerId = await getOrCreateCustomer(userId);
+
+    if (
+      intent.status !== "succeeded" ||
+      intent.customer !== customerId ||
+      !pm?.card
+    ) {
+      return { success: false, message: "Card could not be verified." };
+    }
+
+    const { brand, last4, exp_month, exp_year } = pm.card;
+    const existing = await prisma.cardDetails.findFirst({
+      where: { userId, last4, expMonth: exp_month, expYear: exp_year },
+    });
+    if (existing) {
+      await stripe.paymentMethods.detach(pm.id);
+      return { success: false, message: "Card already exists." };
+    }
+
+    await prisma.cardDetails.create({
+      data: {
+        stripePaymentMethodId: pm.id,
+        cardType: brand,
+        last4,
+        expMonth: exp_month,
+        expYear: exp_year,
+        cardName,
+        country,
+        userId,
+      },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Save Card Error:", error);
+    return { success: false, message: "Could not save card." };
+  }
+}
+
+export async function deleteCard(cardId: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return { success: false, message: "Please sign in." };
+
+  try {
+    const card = await prisma.cardDetails.findFirst({
+      where: { id: cardId, userId: session.user.id },
+    });
+    if (!card) return { success: false, message: "Card not found." };
+
+    // only detach if Stripe has it attached to a customer
+    const pm = await stripe.paymentMethods.retrieve(card.stripePaymentMethodId);
+    if (pm.customer) await stripe.paymentMethods.detach(pm.id);
+
+    await prisma.cardDetails.delete({ where: { id: card.id } });
+    return { success: true };
+  } catch (error) {
+    console.error("Delete Card Error:", error);
+    return { success: false, message: "Could not delete card." };
+  }
+}

@@ -120,6 +120,7 @@ export const Navbar = () => {
             {isAuthenticated ? (
               <>
                 <div
+                  data-account-trigger
                   className="flex items-center gap-1 cursor-pointer"
                   onClick={handleClick}
                 >

@@ -139,6 +139,7 @@ export const HomeNavbar = () => {
                 {isAuthenticated ? (
                   <>
                     <div
+                      data-account-trigger
                       className="flex items-center gap-1 cursor-pointer"
                       onClick={handleClick}
                     >

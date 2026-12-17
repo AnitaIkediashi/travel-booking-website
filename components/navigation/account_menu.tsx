@@ -6,7 +6,7 @@ import { CardIcon } from "../icons/card";
 import { Button } from "../reusable/button";
 import { ExitIcon } from "../icons/exit";
 import { signOut } from "next-auth/react";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/lib/auth-context";
 
@@ -43,12 +43,36 @@ export const AccountMenu = ({
       console.error("Logout failed:", error);
     } finally {
       setIsLoggingOut(false);
-      setShowAccountMenu(false)
+      setShowAccountMenu(false);
     }
   };
 
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeMenu = () => setShowAccountMenu(false);
+
+  useEffect(() => {
+    if (!showAccountMenu) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      // ignore clicks inside the menu
+      if (menuRef.current?.contains(target)) return;
+
+      // ignore clicks on the avatar/name, which has its own toggle
+      if (target.closest("[data-account-trigger]")) return;
+
+      setShowAccountMenu(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [showAccountMenu, setShowAccountMenu]);
+
   return (
     <div
+      ref={menuRef}
       className={`fixed ${topSize} md:w-[329px] bg-white rounded-lg flex flex-col md:p-8 p-6 transition-all duration-300 ease-in-out z-50 font-montserrat shadow-[0px_2px_10px_rgba(0,0,0,0.05)] ${
         showAccountMenu
           ? "right-0 -translate-x-8  opacity-100"
@@ -73,6 +97,7 @@ export const AccountMenu = ({
           <Link
             href={`/account-flow?tab=account`}
             className="flex items-center justify-between w-full"
+            onClick={closeMenu}
           >
             <div className="flex items-center gap-2">
               <UserIcon />
@@ -87,6 +112,7 @@ export const AccountMenu = ({
           <Link
             href={`/account-flow?tab=payments`}
             className="flex items-center justify-between w-full"
+            onClick={closeMenu}
           >
             <div className="flex items-center gap-2">
               <CardIcon />

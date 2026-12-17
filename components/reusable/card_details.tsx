@@ -20,6 +20,7 @@ import {
   confirmBookingByFlow,
   getSuccessPath,
 } from "@/lib/booking_flow";
+import { DeleteCardButton } from "./delete_card_button";
 
 type CardDetailsProps = {
   flowType: string;
@@ -159,17 +160,28 @@ export const CardDetails = ({
                           </span>
                         </div>
                       </div>
-                      {/* radio button */}
-                      <div
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                          selectedCardId === card.id
-                            ? "border-white border-2"
-                            : "border-blackish-green-20"
-                        }`}
-                      >
-                        {selectedCardId === card.id && (
-                          <div className="w-2 h-2 rounded-full bg-white" />
-                        )}
+                      <div className="flex items-center gap-4">
+                        <DeleteCardButton
+                          cardId={card.id}
+                          onDeleted={(id) => {
+                            setCards((prev) => prev.filter((c) => c.id !== id));
+                            setSelectedCardId((prev) =>
+                              prev === id ? null : prev,
+                            );
+                          }}
+                        />
+                        {/* radio button */}
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                            selectedCardId === card.id
+                              ? "border-white border-2"
+                              : "border-blackish-green-20"
+                          }`}
+                        >
+                          {selectedCardId === card.id && (
+                            <div className="w-2 h-2 rounded-full bg-white" />
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -191,7 +203,7 @@ export const CardDetails = ({
               )}
             </div>
 
-            <AddCard onClick={handleOpenCardForm} />
+            <AddCard onClick={handleOpenCardForm} className="h-[188.83px]" />
           </div>
           <Elements stripe={stripePromise}>
             <CreateCardForm
