@@ -6,6 +6,8 @@ import { TimeIcon } from "@/components/icons/time";
 import { BuildingSingleIcon } from "@/components/icons/building_single";
 import { CalenderIcon } from "@/components/icons/calender";
 import { WideSeatTypeIcon } from "@/components/icons/wide_seat_type";
+import { DownloadTicketButton } from "./download_ticket_button";
+import { LinkArrow } from "./link-arrow";
 
 // Dates are shown exactly as stored (UTC), with no timezone shift
 const shortDate = new Intl.DateTimeFormat("en-GB", {
@@ -121,20 +123,17 @@ export const FlightCard = ({ booking }: { booking: FlightHistoryItem }) => {
       </div>
 
       <div className="flex items-center gap-3 md:ml-auto">
-        {/* route doesn't exist yet: it should check the booking belongs to the session user */}
-        <a
-          href={`/api/tickets/flights/${booking.id}`}
-          download
+        <DownloadTicketButton
+          href={`/api/tickets/flight/${booking.id}`}
+          fileName={`flight-ticket-${booking.id}.pdf`}
           className={downloadClass}
-        >
-          Download Ticket
-        </a>
+        />
         <Link
-          href={`/account-flow/flights/${booking.id}`}
+          href={`/account-flow/flight/${booking.id}`}
           aria-label="View flight details"
           className={arrowClass}
         >
-          ›
+          <LinkArrow />
         </Link>
       </div>
     </li>
@@ -199,19 +198,17 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
       </div>
 
       <div className="flex items-center gap-3 md:ml-auto">
-        <a
+        <DownloadTicketButton
           href={`/api/tickets/hotel/${booking.id}`}
-          download
+          fileName={`hotel-ticket-reservation-${booking.id}.pdf`}
           className={downloadClass}
-        >
-          Download Ticket
-        </a>
+        />
         <Link
           href={`/account-flow/hotel/${booking.id}`}
           aria-label="View stay details"
           className={arrowClass}
         >
-          ›
+          <LinkArrow />
         </Link>
       </div>
     </li>

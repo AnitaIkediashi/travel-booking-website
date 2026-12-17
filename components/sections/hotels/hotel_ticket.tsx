@@ -99,7 +99,7 @@ export const HotelTicket = ({ ticketInfo }: HotelTicketProps) => {
             finalHeight,
           );
           pdf.save(
-            `reservation-${ticketInfo.paymentIntentId}-${first?.checkInDate}-${ticketInfo.hotelName}.pdf`,
+            `hotel-ticket-reservation-${ticketInfo.paymentIntentId}-${first?.checkInDate}-${ticketInfo.hotelName}.pdf`,
           );
         } catch (error) {
           console.error("PDF Generation Error:", error);

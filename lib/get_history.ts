@@ -23,6 +23,36 @@ const flightInclude = {
   seats: { orderBy: { seat_number: "asc" } },
 } satisfies Prisma.BookingInclude;
 
+export const flightTicketInclude = {
+  passengers: {
+    orderBy: { passenger_index: "asc" },
+    include: { seat: true },
+  },
+  flightOffer: {
+    include: {
+      price_breakdown: true,
+      branded_fareinfo: true,
+      segments: {
+        orderBy: [{ slice_index: "asc" }, { departure_time: "asc" }],
+        include: {
+          departure_airports: true,
+          arrival_airports: true,
+          marketingCarrier: true,
+          flight_info: true,
+          legs: {
+            orderBy: { departure_time: "asc" },
+            include: { departure_gate: true, arrival_gate: true },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.BookingInclude;
+
+export type FlightTicketBooking = Prisma.BookingGetPayload<{
+  include: typeof flightTicketInclude;
+}>;
+
 export type FlightHistoryItem = Prisma.BookingGetPayload<{
   include: typeof flightInclude;
 }>;

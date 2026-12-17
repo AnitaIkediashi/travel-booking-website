@@ -50,7 +50,7 @@ type SegmentDetail = {
   legGates: LegGate[];
 };
 
-type TicketInfoProps = {
+export type TicketInfoProps = {
   departAirportCode: string | undefined;
   arrivalAirportCode: string | undefined;
   departCity: string | null | undefined;
@@ -133,7 +133,7 @@ export const FlightTicket = ({ ticketInfo }: FlightTicketProps) => {
             finalHeight,
           );
           pdf.save(
-            `ticket-${ticketInfo.paymentIntentId}-${ticketInfo.segmentDetails[0]?.dateToDepart}-${ticketInfo.segmentDetails[0]?.departAirportCode}-${ticketInfo.segmentDetails[0]?.arrivalAirportCode}.pdf`,
+            `flight-ticket-${ticketInfo.paymentIntentId}-${ticketInfo.segmentDetails[0]?.dateToDepart}-${ticketInfo.segmentDetails[0]?.departAirportCode}-${ticketInfo.segmentDetails[0]?.arrivalAirportCode}.pdf`,
           );
         } catch (error) {
           console.error("PDF Generation Error:", error);

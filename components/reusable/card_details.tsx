@@ -49,7 +49,6 @@ export const CardDetails = ({
       const result = await getCardInfo();
       if (result.success && result.cards.length > 0) {
         setCards(result.cards);
-        // setSelectedCardId(result.cards[0].id); // default select first card
       }
     };
 

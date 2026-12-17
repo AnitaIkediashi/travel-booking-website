@@ -213,7 +213,7 @@ export async function getCardInfo() {
   try {
     const cards = await prisma.cardDetails.findMany({
       where: { userId: session.user.id },
-      orderBy: { id: "desc" }, // newest first
+      orderBy: { id: "desc" }, 
     });
 
     return { success: true, cards };
