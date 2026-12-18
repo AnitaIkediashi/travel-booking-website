@@ -1,21 +1,7 @@
 import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { FlightSearchParamsProps } from "@/types/flight_type";
-
-const getDateRangeStrings = (dateString: string | undefined) => {
-  if (!dateString) return undefined;
-
-  const start = new Date(dateString);
-  start.setUTCHours(0, 0, 0, 0);
-
-  const end = new Date(dateString);
-  end.setUTCHours(23, 59, 59, 999);
-
-  return {
-    gte: start.toISOString(),
-    lt: end.toISOString(),
-  };
-};
+import { searchKey } from "@/create_data/flight_search";
 
 const flightOfferDetailInclude = {
   branded_fareinfo: {
@@ -131,7 +117,7 @@ export const queryFlightData = async (queryParams: FlightSearchParamsProps) => {
   const departDate = new Date(depart);
 
   const isPastDate = departDate < currentDate;
-  
+
   const isValidQuery =
     from &&
     to &&
@@ -155,8 +141,6 @@ export const queryFlightData = async (queryParams: FlightSearchParamsProps) => {
   }
 
   try {
-    const departRange = getDateRangeStrings(depart);
-    const returnRange = getDateRangeStrings(returnDate);
 
     const mappedCabin =
       cabin === "Premium"
@@ -174,7 +158,7 @@ export const queryFlightData = async (queryParams: FlightSearchParamsProps) => {
         equals: to,
         mode: "insensitive",
       },
-      departure_time: departRange,
+      departure_time: { gt: new Date() },
       cabin_class: {
         equals: mappedCabin,
         mode: "insensitive",
@@ -191,7 +175,6 @@ export const queryFlightData = async (queryParams: FlightSearchParamsProps) => {
         equals: from,
         mode: "insensitive",
       },
-      departure_time: returnRange,
       cabin_class: {
         equals: mappedCabin,
         mode: "insensitive",
@@ -228,20 +211,23 @@ export const queryFlightData = async (queryParams: FlightSearchParamsProps) => {
     };
 
     //include doesn't filter parent rows, it just decides what related data to attach.
-    
+
+    const key = searchKey({
+      from,
+      to,
+      date: depart,
+      returnDate: trip === "round-trip" ? returnDate : undefined,
+    });
+
     const dataResponse = await prisma.data.findMany({
       where: {
-        flight_offers: {
-          some: offerMatchCondition,
-        },
+        id: key,
+        flight_offers: { some: offerMatchCondition },
       },
       include: {
         flight_offers: {
-          omit: {
-            price_id: true,
-            flight_offer_id: true,
-          },
-          where: offerMatchCondition, // same condition reused — outer and inner always agree
+          omit: { price_id: true, flight_offer_id: true },
+          where: offerMatchCondition,
           include: flightOfferDetailInclude,
         },
       },

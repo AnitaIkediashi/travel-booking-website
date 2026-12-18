@@ -28,6 +28,7 @@ export const RandomPlacesToBook = async () => {
                 ? `${item.country!.slice(0, 10)}...`
                 : item.country;
               const price = Number(item.price);
+
             return (
               <RandomLocationCardTwo
                 key={index}

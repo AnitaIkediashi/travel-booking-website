@@ -59,7 +59,12 @@ export const randomizeLocations = async (
 };
 export const randomCountriesAndPrice = async () => {
   const dataResponse = await prisma.data.findMany({
-    take: 6,
+    take: 4,
+    where: {
+      flight_offers: {
+        some: {}
+      }
+    },
     select: {
       flight_offers: {
         take: 1,
@@ -73,7 +78,11 @@ export const randomCountriesAndPrice = async () => {
           price_breakdown: {
             select: {
               total_amount: true,
-              currency_id: true,
+              currency: {
+                select: {
+                  code: true,
+                }
+              }
             },
           },
         },
@@ -87,7 +96,7 @@ export const randomCountriesAndPrice = async () => {
       const airportCode =
         item.flight_offers[0]?.segments[0]?.departure_airport_code;
       const price = item.flight_offers[0]?.price_breakdown?.total_amount;
-      const currencyCode = item.flight_offers[0]?.price_breakdown?.currency_id;
+      const currencyCode = item.flight_offers[0]?.price_breakdown?.currency?.code;
 
       // Now we can safely await here
       const airportResponse = await prisma.airport.findFirst({

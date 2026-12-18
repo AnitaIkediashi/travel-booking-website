@@ -16,7 +16,7 @@ export const NoData = ({content, goBack}: NoDataProps) => {
         height={400}
         className="w-full max-w-[400px] h-auto"
       />
-      <p className="font-medium text-blackish-green">{content}</p>
+      <p className="font-medium text-blackish-green md:text-base text-sm">{content}</p>
       {goBack && <GoBackBtn />}
     </div>
   );

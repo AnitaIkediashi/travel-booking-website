@@ -105,7 +105,7 @@ export const FlightDisplayData = ({
     return (
       <div className={classStyle}>
       <NoData
-        content="No flight records found, <br /> try removing some filters to see more results."
+        content="No flight records found, try removing some filters to see more results."
       />
       </div>
     );
