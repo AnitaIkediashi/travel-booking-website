@@ -12,6 +12,7 @@ import { useReactToPrint } from "react-to-print";
 import { useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import { Price } from "@/components/currency/currency";
 
 /**
  * Note: I had to use default style attribute for the print of the content ref-
@@ -224,9 +225,7 @@ export const FlightTicket = ({ ticketInfo }: FlightTicketProps) => {
           </small>
         </div>
         <div className="flex flex-col gap-4">
-          <p className="md:text-[32px] text-2xl font-bold text-blackish-green lg:text-right">
-            ${ticketInfo.totalPrice}
-          </p>
+          <Price amount={ticketInfo.totalPrice || 0} className="md:text-[32px] text-2xl font-bold text-blackish-green lg:text-right"/>
           <div className="flex items-center gap-[15px]">
             <Button
               className={`h-12 w-12 flex items-center justify-center rounded border border-mint-green-100 ${

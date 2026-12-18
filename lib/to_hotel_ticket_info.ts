@@ -45,6 +45,7 @@ export const toHotelTicketInfo = (
           (r.checkout_time.getTime() - r.checkin_time.getTime()) / DAY_MS,
         ),
       ),
+      bedCount: r.room.bed_count,
     })),
   };
 };

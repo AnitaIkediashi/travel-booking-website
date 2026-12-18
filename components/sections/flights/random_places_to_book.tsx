@@ -35,7 +35,6 @@ export const RandomPlacesToBook = async () => {
                 shortenCountryLength={shortenCountryLength}
                 price={price}
                 image={item.imageUrl}
-                currency={item.currencyCode}
                 airportCode={item.airportCode}
               />
             );

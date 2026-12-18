@@ -53,14 +53,13 @@ const getOfferAirlineCodes = (offer: FlightOffer): string[] =>
 // Stops = total legs across an offer's segments, minus one leg per segment
 // (a direct segment has 1 leg = 0 stops, a 1-stop segment has 2 legs, etc).
 
-const getOfferStopCount = (offer: FlightOffer): number => {
-  const totalLegs =
-    offer.segments?.reduce(
-      (acc, segment) => acc + (segment.legs?.length ?? 0),
-      0,
-    ) ?? 0;
-  return Math.max(0, totalLegs - 1);
-};
+const getOfferStopCount = (offer: FlightOffer): number =>
+  Math.max(
+    0,
+    ...(offer.segments ?? []).map((segment) =>
+      Math.max(0, (segment.legs?.length ?? 1) - 1),
+    ),
+  );
 
 const getOfferTotalDuration = (offer: FlightOffer): number =>
   offer.segments?.reduce((sum, s) => sum + (s.duration ?? 0), 0) ?? 0;

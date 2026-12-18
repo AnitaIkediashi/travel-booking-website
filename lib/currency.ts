@@ -27,11 +27,6 @@ export function isCurrencyCode(value: unknown): value is CurrencyCode {
 // Server side. Next.js caches the response, so the API is hit about twice a day.
 export async function getRates(): Promise<Rates | null> {
   try {
-    console.log(
-      "currency url>>> ",
-      `https://open.er-api.com/v6/latest/${BASE_CURRENCY}`,
-    );
-    
     const res = await fetch(
       `https://open.er-api.com/v6/latest/${BASE_CURRENCY}`,
       {

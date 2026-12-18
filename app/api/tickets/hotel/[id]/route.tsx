@@ -25,6 +25,9 @@ export async function GET(
   const ticketInfo = toHotelTicketInfo(booking);
   if (!ticketInfo) return new Response("Not found", { status: 404 });
 
+  const hotelName = ticketInfo.hotelName
+  const first = ticketInfo.roomDetails[0];
+
   const barcode = await bwipjs.toBuffer({
     bcid: "code128",
     text: ticketInfo.paymentIntentId,
@@ -39,7 +42,7 @@ export async function GET(
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="hotel-ticket-reservation-${booking.id}.pdf"`,
+      "Content-Disposition": `attachment; filename="hotel-ticket-reservation-${booking.id}-${first.checkInDate}-${hotelName}.pdf"`,
     },
   });
 }

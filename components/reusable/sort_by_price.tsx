@@ -1,3 +1,4 @@
+import { Price } from "../currency/currency";
 
 type SortByPriceProps = {
     title: string;
@@ -12,9 +13,10 @@ export const SortByPrice = ({ title, price, placesCount }: SortByPriceProps) => 
         {title}
       </h5>
       {price !== undefined && (
-        <p className="font-montserrat text-sm text-blackish-green/40">
-          ${price}
-        </p>
+        <Price
+          amount={price}
+          className="font-montserrat text-sm text-blackish-green/40"
+        />
       )}
       {placesCount !== undefined && (
         <p className="font-montserrat text-sm text-blackish-green/40">

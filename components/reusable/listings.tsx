@@ -74,6 +74,7 @@ export const Listings = (props: ListingProps) => {
         </div>
         {props.kind === "flight" ? (
           <FlightDataFilters
+            key={searchParams.toString()}
             isPending={isPending}
             data={props.data}
             trip={trip}
@@ -85,6 +86,7 @@ export const Listings = (props: ListingProps) => {
           />
         ) : (
           <HotelDataFilters
+            key={searchParams.toString()}
             isPending={isPending}
             data={props.data}
             adultCount={hotelQueryParams.adults}

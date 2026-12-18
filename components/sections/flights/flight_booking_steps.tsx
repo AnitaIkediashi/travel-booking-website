@@ -20,6 +20,7 @@ import { PassengerWrapper } from "./passenger_wrapper";
 import { SelectSeatsWrapper } from "./select_seats_wrapper";
 import { Stepper } from "@/components/reusable/stepper";
 import { FLIGHT_STEP_LABELS } from "@/utils/stepper_variables";
+import { Price } from "@/components/currency/currency";
 
 type BookingStepsProps = {
   offer: NewFlightOffer;
@@ -90,15 +91,6 @@ export const FlightBookingSteps = ({
     })
     .filter(Boolean);
 
-  const totalLegs =
-    segments?.reduce((acc, segment) => acc + (segment.legs?.length ?? 0), 0) ??
-    0;
-
-  const stopCount = Math.max(0, totalLegs - 1);
-
-  const stopLabel =
-    stopCount === 0 ? "non stop" : stopCount === 1 ? "1 stop" : "2 stop";
-
   const goToStep = (step: number) => {
     setCurrentStep(step);
   };
@@ -121,6 +113,17 @@ export const FlightBookingSteps = ({
                   const departCity = segment.departCity;
 
                   const arrivalCity = segment.arrivalCity;
+
+                  const stopCount = Math.max(
+                    0,
+                    (segment.legs?.length ?? 1) - 1,
+                  );
+                  const stopLabel =
+                    stopCount === 0
+                      ? "non stop"
+                      : stopCount === 1
+                        ? "1 stop"
+                        : `${stopCount} stops`;
 
                   return (
                     <div
@@ -253,30 +256,31 @@ export const FlightBookingSteps = ({
                 <div className="w-full pb-4 mb-4 border-b-[0.5px] border-b-blackish-green/25">
                   <div className="w-full flex items-center justify-between mb-4">
                     <span className="font-medium capitalize">base fare</span>
-                    <span className="font-semibold">${basefare}</span>
+                    <Price amount={basefare || 0} className="font-semibold" />
                   </div>
                   <div className="w-full flex items-center justify-between mb-4">
                     <span className="font-medium capitalize">tax</span>
-                    <span className="font-semibold">${tax}</span>
+                    <Price amount={tax || 0} className="font-semibold" />
                   </div>
                   {liveSeatFeesTotal > 0 && (
                     <div className="w-full flex items-center justify-between mb-4">
                       <span className="font-medium capitalize">
                         seat selection
                       </span>
-                      <span className="font-semibold">
-                        ${liveSeatFeesTotal}
-                      </span>
+                      <Price
+                        amount={liveSeatFeesTotal || 0}
+                        className="font-semibold"
+                      />
                     </div>
                   )}
                   <div className="w-full flex items-center justify-between">
                     <span className="font-medium capitalize">discount</span>
-                    <span className="font-semibold">${discount}</span>
+                    <Price amount={discount || 0} className="font-semibold" />
                   </div>
                 </div>
                 <div className="w-full flex items-center justify-between">
                   <span className="font-medium capitalize">total</span>
-                  <span className="font-semibold">${newTotalPrice}</span>
+                  <Price amount={newTotalPrice} className="font-semibold" />
                 </div>
               </div>
             </BoxShadow>

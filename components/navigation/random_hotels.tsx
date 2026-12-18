@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Button } from "../reusable/button";
 import { HOTEL_LISTING_PATH } from "@/utils/page_routes";
+import { Price } from "../currency/currency";
 
 type RandomHotelProps ={
  hotel: HotelProps
@@ -68,7 +69,7 @@ export const RandomHotels = ({ hotel }: RandomHotelProps) => {
                 <h6 className="text-lg font-medium">{hotel.name}</h6>
                 <p className="text-sm">{shortenCountryLength}, {hotel.city}</p>
               </div>
-              <p className="text-xl font-semibold">From {hotel.currencySymbol} {hotel.startingPrice?.toFixed(0)}</p>
+              <Price amount={hotel.startingPrice || 0} className="text-xl font-semibold" />
             </div>
             <Button label="Book a hotel" className="w-full h-12 flex items-center justify-center bg-mint-green-100 rounded text-sm font-medium hover:bg-mint-green-70" href={href} />
           </div>

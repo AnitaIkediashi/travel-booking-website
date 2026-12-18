@@ -13,6 +13,7 @@ import { HeartIcon } from "@/components/icons/heart";
 import { CloseIcon } from "@/components/icons/close";
 import { FavouriteButton } from "./favourite_button";
 import Image from "next/image";
+import { Price } from "@/components/currency/currency";
 
 function Dock() {
   const { ids, open, setOpen } = useFavourites();
@@ -154,15 +155,9 @@ function Dock() {
                       {h.price && (
                         <p className="mt-2 text-right">
                           {h.price.original && (
-                            <span className="mr-1 text-xs line-through">
-                              {h.price.currency}
-                              {h.price.amount}
-                            </span>
+                            <Price amount={h.price.original} className="mr-1 text-xs line-through" />  
                           )}
-                          <span className="text-lg font-bold">
-                            {h.price.currency}
-                            {h.price.amount}
-                          </span>
+                          <Price className="text-lg font-bold" amount={h.price.amount} />
                         </p>
                       )}
                     </div>

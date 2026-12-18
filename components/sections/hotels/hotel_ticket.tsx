@@ -10,10 +10,12 @@ import { useReactToPrint } from "react-to-print";
 import { useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import { Price } from "@/components/currency/currency";
 
 type RoomDetail = {
   id: string;
   roomType: string;
+  bedCount: number;
   checkInDate: string;
   checkOutDate: string;
   checkInTime: string;
@@ -168,10 +170,8 @@ export const HotelTicket = ({ ticketInfo }: HotelTicketProps) => {
           </small>
         </div>
         <div className="flex flex-col gap-4">
-          <p className="md:text-[32px] text-2xl font-bold text-blackish-green lg:text-right">
-            {ticketInfo.currencySymbol}
-            {ticketInfo.totalPrice}
-          </p>
+          <Price amount={ticketInfo.totalPrice} className="md:text-[32px] text-2xl font-bold text-blackish-green lg:text-right" />
+            
           <div className="flex items-center gap-[15px]">
             <Button
               className={`h-12 w-12 flex items-center justify-center rounded border border-mint-green-100 ${
@@ -310,7 +310,7 @@ export const HotelTicket = ({ ticketInfo }: HotelTicketProps) => {
                         </small>
                       )}
                     </div>
-                    <p className="text-sm font-bold">{room.roomType}</p>
+                    <p className="text-sm font-bold">{room.roomType} - {room.bedCount} bed{room.bedCount === 1 ? "" : "s"}</p>
                   </div>
 
                   <div

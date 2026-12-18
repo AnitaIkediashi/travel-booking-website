@@ -19,6 +19,7 @@ export type HotelBookingSuccessProps = {
       roomType: string;
       checkin: Date;
       checkout: Date;
+      bedCount: number;
     }[];
     paymentIntentId: string;
   };
@@ -49,6 +50,7 @@ export const HotelBookingSuccess = async ({
     return {
       id: room.id,
       roomType: room.roomType,
+      bedCount: room.bedCount,
       checkInDate: getDate(room.checkin),
       checkOutDate: getDate(room.checkout),
       checkInTime: rule?.checkin_time ?? "Available at check-in",

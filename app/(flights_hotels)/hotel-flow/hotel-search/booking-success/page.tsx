@@ -49,6 +49,7 @@ const HotelBookingSuccessPage = async ({
           roomType: br.room.room_type,
           checkin: br.checkin_time,
           checkout: br.checkout_time,
+          bedCount: br.room.bed_count
         })),
         paymentIntentId: booking.payment_intent_id ?? booking.id,
       }}

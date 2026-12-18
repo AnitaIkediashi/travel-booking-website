@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { stayInclude } from "@/lib/get_history";
 import { DownloadTicketButton } from "@/components/sections/accounts/download_ticket_button";
+import { Price } from "@/components/currency/currency";
 
 const stayDate = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -24,7 +25,11 @@ const clock = new Intl.DateTimeFormat("en-US", {
 const Detail = ({ label, value }: { label: string; value: string }) => (
   <div>
     <dt className="text-xs opacity-60">{label}</dt>
-    <dd className="font-semibold">{value}</dd>
+    {label === "Total Price" ? (
+      <Price amount={parseFloat(value)} className="font-semibold" />
+    ) : (
+      <dd className="font-semibold">{value}</dd>
+    )}
   </div>
 );
 
@@ -49,6 +54,7 @@ export default async function HotelBookingPage({
   if (!first) notFound();
 
   const hotel = first.room.hotel;
+  const totalPrice = first.room.price_breakdown?.total_amount
   const rule = hotel.rules[0];
   const thumb = hotel.thumb_nails[0];
   const checkout = rooms.reduce(
@@ -97,6 +103,7 @@ export default async function HotelBookingPage({
             />
             <Detail label="Rooms" value={String(rooms.length)} />
             <Detail label="Status" value={booking.status} />
+            <Detail label="Total Price" value={totalPrice?.toString() ?? "0"} />
           </dl>
 
           <DownloadTicketButton

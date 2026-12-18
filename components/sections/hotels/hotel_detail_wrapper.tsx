@@ -11,6 +11,7 @@ import { HotelReviews } from "./hotel_reviews";
 import { parseSearchProps } from "@/utils/parse_search_props";
 import { BookRoomButton } from "./book_room_button";
 import { ReviewFormModal } from "@/components/modals/review_form_modal";
+import { Price } from "@/components/currency/currency";
 
 type HotelDetailWrapperProps = {
   hotel: HotelDetail;
@@ -98,8 +99,7 @@ export const HotelDetailWrapper = ({
             </div>
             <div className="flex flex-col gap-4">
               <p className="md:text-[32px] text-2xl font-bold text-salmon-100">
-                {cheapest?.currency_symbol}
-                {cheapest?.price_per_night.toFixed(0)}
+                <Price amount={cheapest?.price_per_night || 0} className="inline" />
                 <span className="text-sm">/night</span>
               </p>
               {cheapest && (
@@ -221,10 +221,7 @@ export const HotelDetailWrapper = ({
                           {noPrice ? (
                             "N/A"
                           ) : (
-                            <>
-                              {room.currency_symbol}
-                              {room.price_per_night?.toFixed(0)}
-                            </>
+                            <Price amount={room.price_per_night || 0} className="inline"  />
                           )}
                           <span className="text-sm">/night</span>
                         </p>

@@ -9,6 +9,7 @@ import type { Hotels, Rooms } from "@/app/generated/prisma/client";
 import Image from "next/image";
 import { useState } from "react";
 import { GuestWrapper } from "./guest_wrapper";
+import { Price } from "@/components/currency/currency";
 
 type HotelBookingStepsProps = {
   hotel: Hotels;
@@ -37,7 +38,7 @@ export const HotelBookingSteps = ({
 }: HotelBookingStepsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
 
-  const { totalGuests, currencySymbol, pricing } = booking;
+  const { totalGuests, pricing } = booking;
   const roomCount = booking.rooms.length;
   const { checkin, checkout } = booking.rooms[0];
 
@@ -152,6 +153,9 @@ export const HotelBookingSteps = ({
                   <p className="font-medium mb-0.5">
                     {room.room_type}
                     {roomCount > 1 ? ` + ${roomCount - 1} more` : ""}
+                    <span className="ml-1">
+                      ({room.bed_count} {room.bed_count === 1 ? "bed" : "beds"})
+                    </span>
                   </p>
                   <p className="font-medium opacity-75">
                     {nights} {nights === 1 ? "night" : "nights"} • {totalGuests}{" "}
@@ -161,34 +165,25 @@ export const HotelBookingSteps = ({
                 <div className="w-full pb-4 mb-4 border-b-[0.5px] border-b-blackish-green/25">
                   <div className="w-full flex items-center justify-between mb-4">
                     <span className="font-medium capitalize">base fare</span>
-                    <span className="font-semibold">
-                      {currencySymbol}
-                      {pricing.base}
-                    </span>
+                    <Price amount={pricing.base} className="font-semibold" />
                   </div>
                   <div className="w-full flex items-center justify-between mb-4">
                     <span className="font-medium capitalize">taxes</span>
-                    <span className="font-semibold">
-                      {currencySymbol}
-                      {pricing.tax}
-                    </span>
+                    <Price amount={pricing.tax} className="font-semibold" />
                   </div>
                   {pricing.discount > 0 && (
                     <div className="w-full flex items-center justify-between">
                       <span className="font-medium capitalize">discount</span>
-                      <span className="font-semibold">
-                        -{currencySymbol}
-                        {pricing.discount}
-                      </span>
+                      <Price
+                        amount={pricing.discount}
+                        className="font-semibold"
+                      />
                     </div>
                   )}
                 </div>
                 <div className="w-full flex items-center justify-between">
                   <span className="font-medium capitalize">total</span>
-                  <span className="font-semibold">
-                    {currencySymbol}
-                    {pricing.total}
-                  </span>
+                  <Price amount={pricing.total} className="font-semibold" />
                 </div>
               </div>
             </BoxShadow>

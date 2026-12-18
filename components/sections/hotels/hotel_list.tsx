@@ -11,6 +11,7 @@ import { getRatingLabel } from "@/utils/getRating";
 import { HOTEL_DETAIL_PATH } from "@/utils/page_routes";
 import { useFavourites } from "@/lib/favourite-context";
 import { HotelImageCarousel } from "@/components/reusable/hotel_image_carousel";
+import { Price } from "@/components/currency/currency";
 
 type HotelListProps = {
   hotel: HotelCard;
@@ -102,13 +103,10 @@ export const HotelList = ({ hotel, adultCount, childCount, roomCount, checkIn, c
             {hotel.fromPrice !== null ? (
               <>
                 <p className="text-xs font-medium opacity-75">starting from</p>
-                <p className="text-xl md:text-2xl font-bold text-salmon-100">
-                  {hotel.currency_symbol}
-                  {hotel.fromPrice.toLocaleString(undefined, {
-                    maximumFractionDigits: 0,
-                  })}
+                <div className="text-xl md:text-2xl font-bold text-salmon-100">
+                  <Price amount={hotel.fromPrice} className="inline" />
                   <span className="text-sm">/night</span>
-                </p>
+                </div>
                 <p className="text-xs font-medium opacity-75">excl. tax</p>
               </>
             ) : (

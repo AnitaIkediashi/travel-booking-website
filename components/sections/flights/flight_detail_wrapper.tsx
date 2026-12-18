@@ -1,3 +1,4 @@
+import { Price } from "@/components/currency/currency";
 import { ConnectivityIcon } from "@/components/icons/connectivity";
 import { MealIcon } from "@/components/icons/meal";
 import { MediaIcon } from "@/components/icons/media";
@@ -112,9 +113,7 @@ export const FlightDetailWrapper = async ({
             </small>
           </div>
           <div className="flex flex-col gap-4">
-            <p className="md:text-[32px] text-2xl font-bold text-salmon-100">
-              ${totalPrice}
-            </p>
+            <Price amount={totalPrice || 0} className="md:text-[32px] text-2xl font-bold text-salmon-100"/>
             <form action={createBookingAction}>
               <input type="hidden" name="token" value={token ?? ""} />
               <input type="hidden" name="adults" value={adults ?? 0} />
@@ -178,11 +177,13 @@ export const FlightDetailWrapper = async ({
           <BoxShadow className="shadow-large p-6 xl:w-[40%] lg:w-[45%] w-full">
             <div className="flex flex-col gap-y-6 h-full justify-between">
               {segments.map((segment, idx) => {
-                const stopCount = segment.legs?.length ?? 0;
+                const stopCount = Math.max(0, (segment.legs?.length ?? 1) - 1);
                 const stopLabel =
-                  stopCount <= 1
+                  stopCount === 0
                     ? "non stop"
-                    : `${stopCount - 1} Stop${stopCount > 2 ? "s" : ""}`;
+                    : stopCount === 1
+                      ? "1 stop"
+                      : `${stopCount} stops`;
 
                 const carrier = segment.marketingCarrier;
 

@@ -1,3 +1,4 @@
+import { LinkPending } from "@/components/reusable/link_pending";
 import { getRecentSearchCards } from "@/helpers/recentSearchCards";
 import { HOTEL_LISTING_PATH } from "@/utils/page_routes";
 import Image from "next/image";
@@ -63,7 +64,7 @@ export const RecentSearches = async () => {
               <Link
                 key={c.id}
                 href={`${HOTEL_LISTING_PATH}?${params}`}
-                className="flex items-center gap-4 shrink-0 w-[280px] cursor-pointer rounded-lg bg-white p-4 border border-transparent transition-all duration-300 ease-in-out hover:shadow-lg hover:border-mint-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-green-100"
+                className="flex items-center gap-4 shrink-0 w-[280px] cursor-pointer rounded-lg bg-white p-4 border border-transparent transition-all duration-300 ease-in-out hover:shadow-lg hover:border-mint-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-green-100 relative"
               >
                 <div className="relative h-[90px] w-[90px] shrink-0 rounded-lg overflow-hidden">
                   {c.image && (
@@ -79,6 +80,7 @@ export const RecentSearches = async () => {
                   <p className="font-semibold truncate">{c.destination}</p>
                   <p className="text-xs">{c.places} places</p>
                 </div>
+                <LinkPending />
               </Link>
             );
           })}

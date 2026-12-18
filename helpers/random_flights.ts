@@ -78,11 +78,6 @@ export const randomCountriesAndPrice = async () => {
           price_breakdown: {
             select: {
               total_amount: true,
-              currency: {
-                select: {
-                  code: true,
-                }
-              }
             },
           },
         },
@@ -96,7 +91,6 @@ export const randomCountriesAndPrice = async () => {
       const airportCode =
         item.flight_offers[0]?.segments[0]?.departure_airport_code;
       const price = item.flight_offers[0]?.price_breakdown?.total_amount;
-      const currencyCode = item.flight_offers[0]?.price_breakdown?.currency?.code;
 
       // Now we can safely await here
       const airportResponse = await prisma.airport.findFirst({
@@ -113,7 +107,6 @@ export const randomCountriesAndPrice = async () => {
       return {
         airportCode,
         price,
-        currencyCode,
         country: airportResponse?.country,
         imageUrl: airportResponse?.image_url,
       };

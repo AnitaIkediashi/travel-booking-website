@@ -67,6 +67,11 @@ export const stayInclude = {
           hotel: {
             include: { rules: { take: 1, orderBy: { id: "asc" } } },
           },
+          price_breakdown: {
+            select: {
+              total_amount: true
+            }
+          },
         },
       },
     },

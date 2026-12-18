@@ -1,5 +1,6 @@
 import { FilterTitle } from "@/components/reusable/filter_title";
 import { Slider } from "antd";
+import { Price } from "../currency/currency";
 
 type PriceFilterProps = {
   min: number;
@@ -37,12 +38,14 @@ export const PriceFilter = ({
             }}
           />
           <div className="w-full flex items-center justify-between mt-2">
-            <small className="text-xs text-blackish-green font-medium">
-              ${priceRange?.[0] || min}
-            </small>
-            <small className="text-xs text-blackish-green font-medium">
-              ${priceRange?.[1] || max}
-            </small>
+            <Price
+              amount={priceRange?.[0] || min}
+              className="text-xs text-blackish-green font-medium"
+            />
+            <Price
+              amount={priceRange?.[1] || max}
+              className="text-xs text-blackish-green font-medium"
+            />
           </div>
         </>
       )}

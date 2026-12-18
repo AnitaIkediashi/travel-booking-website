@@ -16,6 +16,7 @@ import { Avatar } from "antd";
 import { OtherMenus } from "./other_menus";
 import { FLIGHT_SEARCH_PATH, HOTEL_SEARCH_PATH } from "@/utils/page_routes";
 import { getInitials } from "@/utils/getInitialsFromName";
+import { CurrencySelector } from "../currency/currency";
 
 const NavLinksDark: NavLinkProp[] = [
   {
@@ -117,6 +118,7 @@ export const Navbar = () => {
           </Link>
           {/* authentication */}
           <div className="flex items-center gap-6">
+            <CurrencySelector />
             {isAuthenticated ? (
               <>
                 <div

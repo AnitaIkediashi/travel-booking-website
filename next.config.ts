@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
         hostname: "picsum.photos",
         pathname: "/**",
       },
+      { protocol: "https", hostname: "flagcdn.com" },
+      { protocol: "https", hostname: "images.kiwi.com" },
     ],
     qualities: [25, 50, 75, 100],
   },

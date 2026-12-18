@@ -17,6 +17,7 @@ import { OtherMenus } from "./other_menus";
 import { usePathname, useSearchParams } from "next/navigation";
 import { FLIGHT_SEARCH_PATH, HOTEL_SEARCH_PATH } from "@/utils/page_routes";
 import { getInitials } from "@/utils/getInitialsFromName";
+import { CurrencySelector } from "../currency/currency";
 
 export type NavLinkProp = {
   label: string;
@@ -136,6 +137,7 @@ export const HomeNavbar = () => {
                 <Image src={isScrolled ? logoDark : logo} alt="company logo" />
               </Link>
               <div className="flex items-center gap-6">
+                <CurrencySelector />
                 {isAuthenticated ? (
                   <>
                     <div

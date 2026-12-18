@@ -40,7 +40,7 @@ export function CurrencyProvider({
   const setCurrency = (code: CurrencyCode) => {
     setState(code);
     document.cookie = `${CURRENCY_COOKIE}=${code}; path=/; max-age=31536000; samesite=lax`;
-    router.refresh(); 
+    router.refresh();
   };
 
   const format = (usd: number) => formatPrice(usd, currency, rates);
@@ -52,8 +52,14 @@ export function CurrencyProvider({
   );
 }
 
-export function Price({ usd }: { usd: number }) {
-  return <>{useCurrency().format(usd)}</>;
+export function Price({
+  amount,
+  className,
+}: {
+  amount: number;
+  className?: string;
+}) {
+  return <p className={className}>{useCurrency().format(amount)}</p>;
 }
 
 function Flag({ code }: { code: string }) {
@@ -62,7 +68,8 @@ function Flag({ code }: { code: string }) {
       src={`https://flagcdn.com/w40/${code}.png`}
       alt=""
       className="h-4 w-6 rounded-sm object-cover"
-      fill
+      width={24}
+      height={16}
     />
   );
 }

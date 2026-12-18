@@ -10,6 +10,7 @@ import { FavouriteButton } from "./favourite_button";
 import { buildDetailHref } from "@/utils/hotel_functions";
 import { StarRating } from "../hotels/star_rating";
 import { HotelImageCarousel } from "@/components/reusable/hotel_image_carousel";
+import { Price } from "@/components/currency/currency";
 
 
 export function FavouritesList({
@@ -85,11 +86,10 @@ export function FavouritesList({
                     <p className="text-xs font-medium opacity-75">
                       starting from
                     </p>
-                    <p className="text-xl md:text-2xl font-bold text-salmon-100">
-                      {h.price.currency}
-                      {h.price.amount}
+                    <div className="text-xl md:text-2xl font-bold text-salmon-100">
+                      <Price amount={h.price.amount} className="inline" />
                       <span className="text-sm">/night</span>
-                    </p>
+                    </div>
                     <p className="text-xs font-medium opacity-75">excl. tax</p>
                   </div>
                 )}

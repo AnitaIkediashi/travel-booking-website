@@ -1,4 +1,5 @@
 
+import { Price } from "@/components/currency/currency";
 import { Button } from "@/components/reusable/button";
 import { formatDateTime, getDate, getDuration } from "@/helpers/convertNumberToTime";
 import { FlightOffer } from "@/types/flight_type";
@@ -52,17 +53,6 @@ export const SegmentData = ({
     offers.segments?.[offers.segments.length - 1].arrival_time,
   );
 
-  const totalLegs =
-    offers.segments?.reduce(
-      (acc, segment) => acc + (segment.legs?.length ?? 0),
-      0,
-    ) ?? 0;
-
-  const stopCount = Math.max(0, totalLegs - 1);
-
-  const stopLabel =
-    stopCount === 0 ? "non stop" : stopCount === 1 ? "1 stop" : "2 stop";
-
   const cabin = offers.branded_fareinfo?.cabin_class;
 
   const flightKey = offers.flight_key
@@ -88,6 +78,14 @@ export const SegmentData = ({
         {offers.segments?.map((segment, index) => {
           //get the data from the first leg to show the data for carrier
           const carrier = segment.marketingCarrier;
+
+          const stopCount = Math.max(0, (segment.legs?.length ?? 1) - 1);
+          const stopLabel =
+            stopCount === 0
+              ? "non stop"
+              : stopCount === 1
+                ? "1 stop"
+                : `${stopCount} stops`;
 
           if (!carrier) return null;
 
@@ -178,9 +176,10 @@ export const SegmentData = ({
       </div>
       <div className="md:w-1/4 md:max-w-1/4 md:py-6 md:pl-4 flex md:flex-col items-center md:items-start md:justify-end gap-x-6 md:gap-x-0">
         <div className="mb-4 flex flex-col gap-y-1.5">
-          <p className="text-salmon-100 font-bold md:text-2xl text-xl">
-            ${offers.price_breakdown?.total_amount ?? 0}
-          </p>
+          <Price
+            amount={offers.price_breakdown?.total_amount ?? 0}
+            className="text-salmon-100 font-bold md:text-2xl text-xl"
+          />
           <small className="text-xs font-medium- opacity-75">
             {offers.segments?.[0].cabin_class}
           </small>

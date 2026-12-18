@@ -11,6 +11,7 @@ import {
   getSeatsAndPassengers,
   holdSeat,
 } from "@/lib/actions/seat_selection";
+import { Price } from "@/components/currency/currency";
 
 /**
  * note: useCallback is a React Hook that caches (memoizes) a function definition between component re-renders
@@ -191,7 +192,7 @@ export const SelectSeatsWrapper = ({
       {totalSeatFees > 0 && (
         <p className="text-sm font-medium text-blackish-green">
           Seat selection fees:{" "}
-          <span className="font-semibold">${totalSeatFees}</span>
+          <Price className="font-semibold inline-block" amount={totalSeatFees} />
         </p>
       )}
 
