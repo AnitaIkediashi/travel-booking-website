@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { stayInclude } from "@/lib/get_history";
 import { DownloadTicketButton } from "@/components/sections/accounts/download_ticket_button";
 import { Price } from "@/components/currency/currency";
+import { getDate } from "@/helpers/convertNumberToTime";
 
 const stayDate = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -62,9 +63,14 @@ export default async function HotelBookingPage({
     first.checkout_time,
   );
 
+  const checkinDate = getDate(first.checkin_time);
+
   return (
     <main className="h-auto lg:w-[77%] md:w-[80%] mx-auto px-8 md:px-0 pt-[115px] pb-10 font-montserrat">
-      <Link href="/account-flow" className="text-sm underline hover:font-semibold">
+      <Link
+        href="/account-flow"
+        className="text-sm underline hover:font-semibold"
+      >
         ‹ Back to bookings
       </Link>
 
@@ -108,7 +114,7 @@ export default async function HotelBookingPage({
 
           <DownloadTicketButton
             href={`/api/tickets/hotel/${booking.id}`}
-            fileName={`hotel-ticket-reservation-${booking.id}.pdf`}
+            fileName={`hotel-ticket-reservation-${booking.payment_intent_id}-${checkinDate}-${hotel.name}.pdf`}
             className="inline-flex h-12 items-center rounded-sm bg-mint-green-100 px-4 text-xs font-medium"
           />
         </div>

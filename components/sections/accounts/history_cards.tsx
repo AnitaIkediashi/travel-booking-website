@@ -8,6 +8,7 @@ import { CalenderIcon } from "@/components/icons/calender";
 import { WideSeatTypeIcon } from "@/components/icons/wide_seat_type";
 import { DownloadTicketButton } from "./download_ticket_button";
 import { LinkArrow } from "./link-arrow";
+import { getDate } from "@/helpers/convertNumberToTime";
 
 // Dates are shown exactly as stored (UTC), with no timezone shift
 const shortDate = new Intl.DateTimeFormat("en-GB", {
@@ -71,6 +72,10 @@ export const FlightCard = ({ booking }: { booking: FlightHistoryItem }) => {
   // assumes `duration` is stored in minutes
   const totalMins = segments.reduce((sum, s) => sum + s.duration, 0);
 
+  const departDate = getDate(first.departure_time);
+  const departCode = first.departure_airport_code;
+  const arrivalCode = last.arrival_airport_code;
+
   return (
     <li className={cardClass}>
       <div className="relative size-14 shrink-0 overflow-hidden rounded-sm border border-mint-green-100">
@@ -125,7 +130,7 @@ export const FlightCard = ({ booking }: { booking: FlightHistoryItem }) => {
       <div className="flex items-center gap-3 md:ml-auto">
         <DownloadTicketButton
           href={`/api/tickets/flight/${booking.id}`}
-          fileName={`flight-ticket-${booking.id}.pdf`}
+          fileName={`flight-ticket-${booking.payment_intent_id}-${departDate}-${departCode}-${arrivalCode}.pdf`}
           className={downloadClass}
         />
         <Link
@@ -152,6 +157,8 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
     first.checkout_time,
   );
   const thumb = hotel.thumb_nails[0];
+
+  const checkinDate = getDate(first.checkin_time);
 
   return (
     <li className={cardClass}>
@@ -200,7 +207,7 @@ export const StayCard = ({ booking }: { booking: StayHistoryItem }) => {
       <div className="flex items-center gap-3 md:ml-auto">
         <DownloadTicketButton
           href={`/api/tickets/hotel/${booking.id}`}
-          fileName={`hotel-ticket-reservation-${booking.id}.pdf`}
+          fileName={`hotel-ticket-reservation-${booking.payment_intent_id}-${checkinDate}-${hotel.name}.pdf`}
           className={downloadClass}
         />
         <Link

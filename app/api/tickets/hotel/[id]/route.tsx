@@ -42,7 +42,7 @@ export async function GET(
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="hotel-ticket-reservation-${booking.id}-${first.checkInDate}-${hotelName}.pdf"`,
+      "Content-Disposition": `attachment; filename="hotel-ticket-reservation-${booking.payment_intent_id}-${first.checkInDate}-${hotelName}.pdf"`,
     },
   });
 }

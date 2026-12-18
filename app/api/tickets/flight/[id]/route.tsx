@@ -39,7 +39,7 @@ export async function GET(
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="flight-ticket-${booking.id}-${ticketInfo.segmentDetails[0]?.dateToDepart}-${ticketInfo.segmentDetails[0]?.departAirportCode}-${ticketInfo.segmentDetails[0]?.arrivalAirportCode}.pdf"`,
+      "Content-Disposition": `attachment; filename="flight-ticket-${booking.payment_intent_id}-${ticketInfo.segmentDetails[0]?.dateToDepart}-${ticketInfo.segmentDetails[0]?.departAirportCode}-${ticketInfo.segmentDetails[0]?.arrivalAirportCode}.pdf"`,
     },
   });
 }
