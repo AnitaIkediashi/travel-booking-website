@@ -278,8 +278,6 @@ Real inventory does not exist for this project, so realistic data is generated:
 - `create_data/flight_data.ts` generates flight offers a number of days ahead using the airport and carrier catalogue in `create_data/flight_catalog.ts`.
 - Two GitHub Actions workflows run these scripts daily at 03:00 UTC. They need the `DATABASE_URL` and `DIRECT_URL` repository secrets and can also be triggered manually.
 
-> Point the scheduled workflows at a database you are happy to have changed every day.
-
 ---
 
 ## Testing and quality checks
