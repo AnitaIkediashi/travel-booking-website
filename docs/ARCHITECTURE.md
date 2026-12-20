@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains how the application is put together, why key decisions were made, and where to look in the code. It describes the code as reviewed, including known gaps, which are marked **Gap** and detailed in [`OPTIMIZATION_NOTES.md`](OPTIMIZATION_NOTES.md).
+This document explains how the application is put together, why key decisions were made, and where to look in the code. It describes the code as reviewed, including known gaps, which are marked **Gap**.
 
 ## Contents
 

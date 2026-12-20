@@ -12,6 +12,7 @@ import { contactInfoSchema, passengerSchema } from "../zod_schema";
 import z from "zod";
 import { HotelSearchProps } from "@/types/hotel_type";
 import { HOTEL_BOOKING_PATH } from "@/utils/page_routes";
+import { getHotelTotal } from "../booking_total";
 
 const HOLD_MINUTES = 15;
 
@@ -275,8 +276,15 @@ export async function confirmHotelBookingAndNotify(
   try {
     const booking = await prisma.hotelBooking.findUnique({
       where: { id: bookingId },
-      select: { id: true, status: true, room_fee_total: true },
+      select: {
+        id: true,
+        status: true,
+        room_fee_total: true,
+        currency_code: true,
+        hold_expires_at: true,
+      },
     });
+
     if (!booking) return { success: false, message: "Booking not found" };
     if (booking.status === "CONFIRMED") {
       return { success: true, alreadyConfirmed: true }; // no duplicate email on retries
@@ -293,6 +301,28 @@ export async function confirmHotelBookingAndNotify(
         expected,
       );
       return { success: false, message: "Payment not verified" };
+    }
+
+    let valid = false;
+    try {
+      const { amountCents, currency } = await getHotelTotal(bookingId);
+      valid =
+        pi.status === "succeeded" &&
+        pi.amount === amountCents &&
+        pi.currency === currency &&
+        pi.metadata.bookingId === booking.id &&
+        pi.metadata.flowType === "hotel";
+
+    } catch (e) {
+      console.error("Total check failed:", e);
+    }
+
+    if (!valid) {
+      // refund only a payment that was made for THIS booking
+      if (pi.status === "succeeded" && pi.metadata.bookingId === booking.id) {
+        await stripe.refunds.create({ payment_intent: pi.id });
+      }
+      return { success: false, message: "Payment could not be verified" };
     }
 
     // Only flip IN_PROGRESS -> CONFIRMED once, even with concurrent calls

@@ -46,6 +46,9 @@ model Hotels {
     rooms       Rooms[]
     favourites  HotelFavourite[]
 
+    @@index([city])
+    @@index([state])
+    @@index([country])
     @@map("hotels")
 }
 
@@ -77,6 +80,7 @@ model Reviews {
     user          User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
 
     @@unique([user_id, hotel_id])
+    @@index([hotel_id])
     @@map("reviews")
 }
 
@@ -118,6 +122,7 @@ model Rooms {
     booking_rooms   BookingRooms[]
     guest_prices    GuestPrices[]
 
+    @@index([hotel_id])
     @@map("rooms")
 }
 
@@ -131,6 +136,7 @@ model BookingRooms {
     booking       HotelBooking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
 
     @@index([room_id, checkin_time, checkout_time])
+    @@index([booking_id])
     @@map("booking_rooms")
 }
 
@@ -157,6 +163,7 @@ model HotelBooking {
     payment_intent_id String?            @unique
 
     @@index([userId])
+    @@index([status, hold_expires_at])
     @@map("hotel_booking")
 }
 
@@ -173,6 +180,7 @@ model Guest {
     checked_out_at DateTime?
     booking        HotelBooking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
 
+    @@index([booking_id])
     @@map("guest")
 }
 
@@ -188,6 +196,7 @@ model GuestPrices {
     currency      Currency @relation(fields: [currency_id], references: [id])
     room          Rooms    @relation(fields: [room_id], references: [id], onDelete: Cascade)
 
+    @@index([room_id, guest_type])
     @@map("guest_prices")
 }
 

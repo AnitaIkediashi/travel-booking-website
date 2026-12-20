@@ -27,7 +27,6 @@
     "bcrypt": "^6.0.0",
     "bwip-js": "^4.11.4",
     "cloudinary": "^2.11.0",
-    "date-fns": "^4.1.0",
     "dayjs": "^1.11.19",
     "dotenv": "^17.2.3",
     "gsap": "^3.14.2",
@@ -36,7 +35,6 @@
     "libphonenumber-js": "^1.13.10",
     "next": "16.0.10",
     "next-auth": "^4.24.14",
-    "node-cron": "^4.2.1",
     "pg": "^8.16.3",
     "react": "19.2.0",
     "react-barcode": "^1.6.1",
@@ -48,14 +46,13 @@
     "react-toastify": "^11.0.5",
     "resend": "^6.12.4",
     "stripe": "^22.0.1",
-    "zod": "^4.3.6",
-    "@faker-js/faker": "^9.9.0"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@faker-js/faker": "^9.9.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
-    "@types/bcryptjs": "^2.4.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/pg": "^8.16.0",
@@ -70,6 +67,7 @@
     "jest-environment-jsdom": "^30.4.1",
     "prisma": "^7.8.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

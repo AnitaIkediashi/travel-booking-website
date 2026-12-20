@@ -1,6 +1,7 @@
 "use server";
 
 import crypto from "crypto";
+import { randomInt, createHmac } from "crypto";
 import bcrypt from "bcrypt";
 import { prisma } from "../prisma";
 import { z } from "zod";
@@ -8,23 +9,28 @@ import { ResetPasswordEmail } from "@/components/emails/reset_password_email";
 import { signUpSchema } from "../zod_schema";
 import { resend } from "../resend";
 
-function hashToken(token: string) {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
+// function hashToken(token: string) {
+//   return crypto.createHash("sha256").update(token).digest("hex");
+// }
 
-// generate random otp
-function generateOtp(length = 6) {
-  const chars =
-    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  let otp = "";
+// // generate random otp
+// function generateOtp(length = 6) {
+//   const chars =
+//     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+//   let otp = "";
 
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * chars.length);
-    otp += chars[randomIndex];
-  }
+//   for (let i = 0; i < length; i++) {
+//     const randomIndex = Math.floor(Math.random() * chars.length);
+//     otp += chars[randomIndex];
+//   }
 
-  return otp;
-}
+//   return otp;
+// }
+
+const generateOtp = () => randomInt(0, 1_000_000).toString().padStart(6, "0");
+
+const hashToken = (otp: string) =>
+  createHmac("sha256", process.env.AUTH_SECRET!).update(otp).digest("hex");
 
 
 

@@ -2,9 +2,7 @@
 
 A full-stack flight and hotel booking platform built with **Next.js (App Router)**, **TypeScript**, **Prisma** and **PostgreSQL**. Users can search for hotels and flights, compare prices in their own currency, hold a room or seat, pay with **Stripe**, and get a confirmation email and a downloadable PDF ticket.
 
-The project is also a learning vehicle: it deliberately works through the problems real booking systems face (availability, concurrency, price integrity, payments, auth). See [`docs/LEARNING_NOTES.md`](docs/LEARNING_NOTES.md).
-
-> **Status:** feature-complete for the core hotel and flight flows; hardening and optimization work is tracked in [`docs/OPTIMIZATION_NOTES.md`](docs/OPTIMIZATION_NOTES.md).
+The project is also a learning vehicle: it deliberately works through the problems real booking systems face (availability, concurrency, price integrity, payments, auth). 
 
 ---
 
@@ -304,7 +302,7 @@ At the time of the last review: the type-check passed with zero errors and lint 
 
 ## Known limitations and roadmap
 
-Short list; the full, prioritized version is in [`docs/OPTIMIZATION_NOTES.md`](docs/OPTIMIZATION_NOTES.md).
+Short list; 
 
 - [ ] Stripe webhook so a paid booking is confirmed even if the browser closes
 - [ ] Tighter payment verification (booking ownership, currency, hold expiry)
@@ -323,8 +321,6 @@ Short list; the full, prioritized version is in [`docs/OPTIMIZATION_NOTES.md`](d
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, data model, booking and payment flows, key design decisions |
-| [`docs/OPTIMIZATION_NOTES.md`](docs/OPTIMIZATION_NOTES.md) | Prioritized review findings with file references and fixes |
-| [`docs/LEARNING_NOTES.md`](docs/LEARNING_NOTES.md) | Software engineering concepts to take from the project, plus exercises |
 
 ---
 
