@@ -190,10 +190,10 @@ export const SelectSeatsWrapper = ({
       <SeatLegend />
 
       {totalSeatFees > 0 && (
-        <p className="text-sm font-medium text-blackish-green">
+        <div className="text-sm font-medium text-blackish-green">
           Seat selection fees:{" "}
           <Price className="font-semibold inline-block" amount={totalSeatFees} />
-        </p>
+        </div>
       )}
 
       <Button

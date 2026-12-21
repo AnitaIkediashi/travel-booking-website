@@ -32,9 +32,8 @@ export const FlightHotelCard = () => {
             <Image
               src={Item.bg}
               alt={`${Item.title} image`}
-              width={604}
-              height={559}
-              className="w-full h-full object-cover rounded-[20px]"
+              fill
+              className="object-cover rounded-[inherit]"
             />
             <div className="absolute bottom-0 right-0 left-0 z-20 w-full h-[280px]">
               <div className="w-full flex items-center justify-center h-full">
