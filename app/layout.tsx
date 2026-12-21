@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css"
+import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { AuthProvider } from "@/lib/auth-context";
@@ -39,11 +40,13 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${montserrat.variable}  antialiased min-h-screen`}>
-        <AuthProvider session={session} profile={profile}>
-          <CurrencyProvider initial={initial} rates={rates}>
-            {children}
-          </CurrencyProvider>
-        </AuthProvider>
+        <AntdRegistry>
+          <AuthProvider session={session} profile={profile}>
+            <CurrencyProvider initial={initial} rates={rates}>
+              {children}
+            </CurrencyProvider>
+          </AuthProvider>
+        </AntdRegistry>
       </body>
     </html>
   );

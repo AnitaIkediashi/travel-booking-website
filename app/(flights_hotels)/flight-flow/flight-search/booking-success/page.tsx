@@ -3,6 +3,7 @@ import { queryFlightToken } from "@/helpers/query_flights";
 import { readSuccessToken } from "@/utils/secure_link";
 import { prisma } from "@/lib/prisma";
 import { classStyle } from "@/utils/inputClassName";
+import { canAccessFlightBooking } from "@/lib/booking_access";
 
 type SuccessToken = {
   bookingId: string;
@@ -27,6 +28,10 @@ const FlightBookingSuccessPage = async ({
 
   if (payload.flowType !== "flight" || !payload.bookingId) {
     return <div className={classStyle}>Unknown Booking Type</div>;
+  }
+
+  if (!(await canAccessFlightBooking(payload.bookingId))) {
+    return <div className={classStyle}>Booking not found</div>;
   }
 
   const booking = await prisma.booking.findFirst({

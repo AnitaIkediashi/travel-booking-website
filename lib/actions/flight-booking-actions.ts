@@ -15,6 +15,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../auth";
 import { getFlightTotal } from "../booking_total";
 import { FLIGHT_BOOKING_PATH, FLIGHT_LISTING_PATH } from "@/utils/page_routes";
+import {
+  canAccessFlightBooking,
+  grantGuestBookingAccess,
+} from "../booking_access";
 
 export type ContactInfoInput = {
   email: string;
@@ -66,6 +70,9 @@ export async function createBookingAction(formData: FormData) {
     },
   });
 
+  // Guests have no account, so give this browser a signed cookie proving it made the booking
+  if (!userId) await grantGuestBookingAccess("flight", booking.id);
+
   const params = new URLSearchParams({
     from: str("from"),
     to: str("to"),
@@ -108,6 +115,10 @@ export async function savePassenger(
   }
 
   if (!bookingId) return { success: false, errors: "Missing booking ID" };
+
+  if (!(await canAccessFlightBooking(bookingId))) {
+    return { success: false, errors: "Booking not available" };
+  }
 
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
@@ -155,6 +166,7 @@ export async function savePassenger(
 }
 
 export async function getPassengersForBooking(bookingId: string | undefined) {
+  if (!bookingId || !(await canAccessFlightBooking(bookingId))) return [];
   return prisma.passenger.findMany({
     where: { booking_id: bookingId },
     orderBy: { passenger_index: "asc" },
@@ -167,6 +179,10 @@ export async function saveContactInfo(
 ): Promise<SaveContactInfoResult> {
   if (!bookingId) {
     return { success: false, errors: "Missing booking ID" };
+  }
+
+  if (!(await canAccessFlightBooking(bookingId))) {
+    return { success: false, errors: "Booking not available" };
   }
 
   // if logged in, always use the account email, ignoring whatever was typed
@@ -194,7 +210,7 @@ export async function saveContactInfo(
 }
 
 export async function getContactInfoForBooking(bookingId: string | undefined) {
-  if (!bookingId) return null;
+  if (!bookingId || !(await canAccessFlightBooking(bookingId))) return null;
 
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },

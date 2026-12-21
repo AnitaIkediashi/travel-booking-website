@@ -29,14 +29,12 @@ type SeatProps = {
   nextStep: (seatFeesTotal: number) => void;
   bookingId: string;
   flightOfferId: string;
-  totalTravelers: number;
 };
 
 export const SelectSeatsWrapper = ({
   nextStep,
   bookingId,
   flightOfferId,
-  totalTravelers,
 }: SeatProps) => {
   const [seats, setSeats] = useState<Seat[]>([]);
   const [passengers, setPassengers] = useState<Passenger[]>([]);
@@ -132,8 +130,7 @@ export const SelectSeatsWrapper = ({
 
   const handleContinue = async () => {
      const allAssigned = await confirmAllSeatsAssigned(
-       bookingId,
-       totalTravelers,
+       bookingId
      );
      if (!allAssigned) {
        setError("Please assign a seat to every passenger before continuing.");
