@@ -139,7 +139,7 @@ export async function createHotelBooking(input: CreateBookingInput) {
     return { error: "Could not start your booking" };
   }
 
-  if (!userId) await grantGuestBookingAccess(bookingId);
+  if (!userId) await grantGuestBookingAccess("hotel", bookingId);
   // redirect() throws internally, so it stays outside the try/catch
   const params = new URLSearchParams({
     bookingId,

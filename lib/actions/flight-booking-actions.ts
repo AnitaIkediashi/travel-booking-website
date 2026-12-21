@@ -25,14 +25,14 @@ export type ContactInfoInput = {
   phoneNo: string;
 };
 
-type SaveContactInfoResult =
+type SaveFlightContactInfoResult =
   | { success: true }
   | {
       success: false;
       errors: z.core.$ZodErrorTree<ContactInfoSchema> | string;
     };
 
-export async function createBookingAction(formData: FormData) {
+export async function createFlightBookingAction(formData: FormData) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id ?? null;
   const str = (k: string) => String(formData.get(k) ?? "");
@@ -173,10 +173,10 @@ export async function getPassengersForBooking(bookingId: string | undefined) {
   });
 }
 
-export async function saveContactInfo(
+export async function saveFlightContactInfo(
   bookingId: string | undefined,
   contactInfo: ContactInfoInput,
-): Promise<SaveContactInfoResult> {
+): Promise<SaveFlightContactInfoResult> {
   if (!bookingId) {
     return { success: false, errors: "Missing booking ID" };
   }
@@ -209,7 +209,7 @@ export async function saveContactInfo(
   return { success: true };
 }
 
-export async function getContactInfoForBooking(bookingId: string | undefined) {
+export async function getContactInfoForFlightBooking(bookingId: string | undefined) {
   if (!bookingId || !(await canAccessFlightBooking(bookingId))) return null;
 
   const booking = await prisma.booking.findUnique({
@@ -238,7 +238,7 @@ const flightPayment = {
   notify: sendFlightBookingConfirmationEmail,
 };
 
-export async function confirmBookingAndNotify(
+export async function confirmFlightBookingAndNotify(
   bookingId: string,
   paymentIntentId: string,
 ) {

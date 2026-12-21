@@ -126,7 +126,7 @@ Search ─► Listing ─► Hotel detail ─► "Book now"
 ```
 Search ─► Listing ─► Flight Segment detail ─► "Book now"
                                          │
-                       createBookingAction (server action)
+                       createFlightBookingAction (server action)
                        • validates input, re-computes the price
                        • serializable transaction checks availability
                        • creates booking: status IN_PROGRESS, hold 15 min
@@ -135,7 +135,7 @@ Search ─► Listing ─► Flight Segment detail ─► "Book now"
                                          │
                        Stripe confirms the card payment
                                          │
-                       confirmBookingAndNotify
+                       confirmFlightBookingAndNotify
                        • verifies the PaymentIntent with Stripe
                        • IN_PROGRESS → CONFIRMED (once)
                        • sends the confirmation email

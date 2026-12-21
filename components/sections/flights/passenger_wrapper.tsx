@@ -2,9 +2,9 @@
 
 import {
   ContactInfoInput,
-  getContactInfoForBooking,
+  getContactInfoForFlightBooking,
   getPassengersForBooking,
-  saveContactInfo,
+  saveFlightContactInfo,
   savePassenger,
 } from "@/lib/actions/flight-booking-actions";
 import { useEffect, useState } from "react";
@@ -66,7 +66,7 @@ export const PassengerWrapper = ({
       try {
         const [savedPassengers, savedContact] = await Promise.all([
           getPassengersForBooking(bookingId),
-          getContactInfoForBooking(bookingId),
+          getContactInfoForFlightBooking(bookingId),
         ]);
         if (ignore) return;
 
@@ -136,7 +136,7 @@ export const PassengerWrapper = ({
     setIsSaving(true);
     try {
       if (currentIndex === 0) {
-        const contactResult = await saveContactInfo(bookingId, contactInfo);
+        const contactResult = await saveFlightContactInfo(bookingId, contactInfo);
         if (!contactResult.success) {
           console.error("Contact info save failed:", contactResult.errors);
           return;

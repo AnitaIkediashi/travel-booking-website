@@ -13,7 +13,7 @@ import {
   getDuration,
 } from "@/helpers/convertNumberToTime";
 import { fetchCountryName } from "@/helpers/query_flights";
-import { createBookingAction } from "@/lib/actions/flight-booking-actions";
+import { createFlightBookingAction } from "@/lib/actions/flight-booking-actions";
 import { FlightSearchParamsProps, NewFlightOffer } from "@/types/flight_type";
 import Image from "next/image";
 
@@ -114,7 +114,7 @@ export const FlightDetailWrapper = async ({
           </div>
           <div className="flex flex-col gap-4">
             <Price amount={totalPrice || 0} className="md:text-[32px] text-2xl font-bold text-salmon-100"/>
-            <form action={createBookingAction}>
+            <form action={createFlightBookingAction}>
               <input type="hidden" name="token" value={token ?? ""} />
               <input type="hidden" name="adults" value={adults ?? 0} />
               <input type="hidden" name="child" value={child ?? 0} />

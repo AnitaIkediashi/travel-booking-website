@@ -1,4 +1,4 @@
-import { confirmBookingAndNotify } from "./actions/flight-booking-actions";
+import { confirmFlightBookingAndNotify } from "./actions/flight-booking-actions";
 import { confirmHotelBookingAndNotify } from "./actions/hotel_booking";
 
 
@@ -9,7 +9,7 @@ export const confirmBookingByFlow = (
 ) =>
   flowType === "hotel"
     ? confirmHotelBookingAndNotify(bookingId, paymentIntentId)
-    : confirmBookingAndNotify(bookingId, paymentIntentId);
+    : confirmFlightBookingAndNotify(bookingId, paymentIntentId);
 
 export const getSuccessPath = (flowType: string) =>
   flowType === "hotel"
