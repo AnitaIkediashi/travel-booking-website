@@ -58,16 +58,18 @@ Size at review time: about 25,000 lines of TypeScript, 215 `.tsx` files (61 of t
 URL (?destination=Lagos&checkIn=…&adults=2…)
   → page.tsx (Server Component)
   → searchAvailableHotels(params)       // helpers/query_hotels.ts
+  → queryFlightData(params)       // helpers/query_flights.ts
   → prisma.$queryRaw(SQL)
   → groupByHotel(rows)                   // listing page
   → <HotelListingWrapper hotelData=… />  // client UI
+  → <FlightListingWrapper data=… />  // client UI
 ```
 
 ### Request flow for a write
 
 ```
 Button click (client component)
-  → server action (e.g. createHotelBooking)
+  → server action (e.g. createHotelBooking, createFlightBooking)
   → validate → authorize → transaction
   → redirect() or return { error }
 ```
@@ -101,6 +103,7 @@ API routes:
 | `POST /api/cloudinary` | session | Validate and upload avatar or cover image |
 | `GET /api/tickets/hotel/[id]` and `/flight/[id]` | session, owner only | Generate a PDF ticket with a barcode |
 | `/api/auth/[...nextauth]` | n/a | NextAuth |
+| `/api/webhooks/stripe` | n/a | monitor transactions on the server from stripe cli |
 
 ## 4. Data model
 
@@ -124,6 +127,22 @@ erDiagram
   HotelBooking ||--o{ Guest : lists
   User ||--o{ HotelBooking : makes
   User ||--o{ Reviews : writes
+```
+
+### Flights (core entities)
+
+```mermaid
+erDiagram
+  Airline ||--o{ Flight : operates
+  Airport ||--o{ Flight : "departs from"
+  Airport ||--o{ Flight : "arrives at"
+  Flight ||--|{ FlightFare : "priced by cabin"
+  Flight ||--o{ Seat : has
+  Currency ||--o{ FlightFare : in
+  User ||--o{ FlightBooking : makes
+  FlightBooking }o--|{ Flight : includes
+  FlightBooking ||--|{ Passenger : lists
+  Seat |o--o{ Passenger : "assigned to"
 ```
 
 Notable details:
@@ -201,6 +220,8 @@ stateDiagram-v2
    - create `HotelBooking` and its `BookingRooms` rows with `hold_expires_at = now + 15 min`.
 4. If two transactions collide, PostgreSQL aborts one with a serialization failure (Prisma error `P2034`). The code turns it into a friendly "try again" message.
 5. `redirect()` to the booking page with all search parameters preserved. It is called **outside** the `try/catch` because `redirect()` works by throwing.
+
+> **Note:** Same booking logic goes for flights
 
 ### Why a hold instead of locking the room
 
