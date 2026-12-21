@@ -1,5 +1,8 @@
-import { convertMinutesToTime, formatDateTime, getDuration } from "@/helpers/convertNumberToTime";
-
+import {
+  convertMinutesToTime,
+  formatDateTime,
+  getDuration,
+} from "@/helpers/convertNumberToTime";
 
 describe("convertMinutesToTime", () => {
   it("formats midnight correctly", () => {

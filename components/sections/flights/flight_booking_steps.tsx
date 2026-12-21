@@ -230,7 +230,6 @@ export const FlightBookingSteps = ({
                   }}
                   bookingId={bookingId!}
                   flightOfferId={offer.id}
-                  totalTravelers={totalTravelers}
                 />
               )}
               {currentStep === 2 && (

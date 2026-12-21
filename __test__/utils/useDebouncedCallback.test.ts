@@ -123,8 +123,6 @@ describe("useDebouncedCallback", () => {
       jest.advanceTimersByTime(300);
     });
 
-    // Note: this hook doesn't actually clear the timeout on unmount (see below)
-    expect(callback).toHaveBeenCalledTimes(1);
-    expect(callback).not.toHaveBeenCalled();
+expect(callback).not.toHaveBeenCalled();
   });
 });

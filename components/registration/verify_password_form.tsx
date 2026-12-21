@@ -38,8 +38,8 @@ export const VerifyPasswordForm = () => {
     try {
       const result = await verifyOtp(email, otp);
 
-      if (!result.valid) {
-        toast.error(result.message);
+      if (!result.valid || !("resetToken" in result)) {
+        toast.error("Invalid code. Please check your email and try again.");
         setOtp(""); // clear on failure
         return;
       }
