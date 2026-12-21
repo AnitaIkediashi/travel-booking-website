@@ -1,6 +1,6 @@
 import { FlightBookingSuccess } from "@/components/sections/flights/flight_booking_success";
 import { queryFlightToken } from "@/helpers/query_flights";
-import { decryptObject } from "@/utils/crypto";
+import { readSuccessToken } from "@/utils/secure_link";
 import { prisma } from "@/lib/prisma";
 import { classStyle } from "@/utils/inputClassName";
 
@@ -18,12 +18,11 @@ const FlightBookingSuccessPage = async ({
   const encrypted = (await searchParams).bookingId;
   if (!encrypted) return <div className={classStyle}>Invalid Booking</div>;
 
-  // any failure (malformed, tampered, wrong key) gets the same response
-  let payload: SuccessToken;
-  try {
-    payload = decryptObject<SuccessToken>(decodeURIComponent(encrypted));
-  } catch {
-    return <div className={classStyle}>Invalid Booking</div>;
+  const payload = readSuccessToken<SuccessToken>(encrypted);
+  if (!payload) {
+    return (
+      <div className={classStyle}>This link is invalid or has expired</div>
+    );
   }
 
   if (payload.flowType !== "flight" || !payload.bookingId) {

@@ -196,9 +196,11 @@ export const CreateCardForm = ({
           paymentIntent.id,
         );
         if (!confirmResult.success) {
-          toast.error(
-            "Payment succeeded but booking confirmation failed. Please contact support.",
-          );
+           toast.error(
+             confirmResult.retryable
+               ? "Payment received. We are finalising your booking, please check your email shortly."
+               : "We could not confirm this payment. If you were charged, it will be refunded automatically.",
+           );
           setIsLoading(false);
           return;
         }

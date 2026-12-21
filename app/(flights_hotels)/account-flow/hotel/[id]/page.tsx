@@ -55,7 +55,7 @@ export default async function HotelBookingPage({
   if (!first) notFound();
 
   const hotel = first.room.hotel;
-  const totalPrice = first.room.price_breakdown?.total_amount
+   const totalPrice = booking.room_fee_total;
   const rule = hotel.rules[0];
   const thumb = hotel.thumb_nails[0];
   const checkout = rooms.reduce(

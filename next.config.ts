@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       },
       { protocol: "https", hostname: "flagcdn.com" },
       { protocol: "https", hostname: "images.kiwi.com" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
     ],
     qualities: [25, 50, 75, 100],
   },

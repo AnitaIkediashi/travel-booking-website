@@ -152,7 +152,7 @@ export async function searchAvailableHotels(
           AND br.checkin_time  < ${checkOutDate}
           AND br.checkout_time > ${checkInDate}
           AND (
-            hb.status = 'CONFIRMED'
+            hb.status IN ('CONFIRMED', 'COMPLETED')
             OR (hb.status = 'IN_PROGRESS' AND hb.hold_expires_at > NOW())
           )
       ) bk ON true

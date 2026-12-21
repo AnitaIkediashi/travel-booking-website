@@ -9,6 +9,7 @@ import { cardSchema } from "../zod_schema";
 import { stripe } from "../stripe";
 import { getBookingTotal } from "../booking_total";
 import Stripe from "stripe";
+import { chargeFor } from "../charge";
 
 /**
  * 1. This file is intended to hold server actions related to card management, such as adding, updating, or deleting cards. These actions will interact with the database and handle the business logic for card operations.
@@ -37,13 +38,18 @@ export async function processPaymentIntent(
       bookingId,
     );
 
+    const charge = await chargeFor(amountCents, currency);
+
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountCents,
-      currency,
+      amount: charge.amountMinor,
+      currency: charge.currency,
       setup_future_usage: validated.data.saveCard ? "off_session" : undefined,
       metadata: {
         bookingId,
         flowType,
+        // used later to re-check the amount; set by the server, never the browser
+        chargeCurrency: charge.currency,
+        fxRate: String(charge.fxRate),
         cardName: validated.data.cardName,
         country: validated.data.country,
         saveCard: String(validated.data.saveCard),
@@ -249,9 +255,11 @@ export async function processPaymentWithSavedCard(
       bookingId,
     );
 
+    const charge = await chargeFor(amountCents, currency);
+
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountCents,
-      currency,
+      amount: charge.amountMinor,
+      currency: charge.currency,
       customer: user.stripeCustomerId,
       payment_method: card.stripePaymentMethodId,
       confirm: true,
@@ -259,6 +267,8 @@ export async function processPaymentWithSavedCard(
       metadata: {
         bookingId,
         flowType,
+        chargeCurrency: charge.currency,
+        fxRate: String(charge.fxRate),
         userId: session.user.id,
         cardName: card.cardName,
         country: card.country,

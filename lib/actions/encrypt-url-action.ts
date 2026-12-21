@@ -2,12 +2,16 @@
 
 import { encryptObject } from "@/utils/crypto";
 import { prisma } from "@/lib/prisma";
+import { canAccessHotelBooking } from "../booking_access";
 
 export async function getSecureBookingUrl(
   bookingId: string,
   flowType: "flight" | "hotel",
 ) {
   try {
+     if (flowType === "hotel" && !(await canAccessHotelBooking(bookingId))) {
+       return { success: false, error: "Booking not found" };
+     }
     const confirmed =
       flowType === "hotel"
         ? await prisma.hotelBooking.findFirst({

@@ -10,7 +10,7 @@ import {
   contactInfoSchema,
 } from "../zod_schema";
 import { sendFlightBookingConfirmationEmail } from "@/helpers/send_booking_confirmation";
-import { stripe } from "../stripe";
+import { confirmPayment } from "../confirm_payment";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth";
 import { getFlightTotal } from "../booking_total";
@@ -29,8 +29,8 @@ type SaveContactInfoResult =
     };
 
 export async function createBookingAction(formData: FormData) {
-   const session = await getServerSession(authOptions);
-   const userId = session?.user?.id ?? null;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id ?? null;
   const str = (k: string) => String(formData.get(k) ?? "");
   const num = (k: string) => Number(formData.get(k) ?? 0);
 
@@ -204,55 +204,27 @@ export async function getContactInfoForBooking(bookingId: string | undefined) {
   return booking;
 }
 
+const flightPayment = {
+  flowType: "flight" as const,
+  find: (id: string) =>
+    prisma.booking.findUnique({
+      where: { id },
+      select: { status: true, payment_intent_id: true },
+    }),
+  total: getFlightTotal,
+  markConfirmed: async (id: string, paymentIntentId: string) => {
+    const updated = await prisma.booking.updateMany({
+      where: { id, status: { in: ["IN_PROGRESS", "HELD"] } },
+      data: { status: "CONFIRMED", payment_intent_id: paymentIntentId },
+    });
+    return updated.count;
+  },
+  notify: sendFlightBookingConfirmationEmail,
+};
+
 export async function confirmBookingAndNotify(
   bookingId: string,
   paymentIntentId: string,
 ) {
-  try {
-    const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
-
-    const booking = await prisma.booking.findUnique({
-      where: { id: bookingId },
-      select: { status: true, payment_intent_id: true },
-    });
-    if (!booking) return { success: false, message: "Booking not found" };
-
-    if (booking.status === "CONFIRMED") {
-      return booking.payment_intent_id === paymentIntentId
-        ? { success: true, alreadyConfirmed: true }
-        : { success: false, message: "Booking already paid" };
-    }
-
-    let valid = false;
-    try {
-      const { amountCents, currency } = await getFlightTotal(bookingId);
-      valid =
-        pi.status === "succeeded" &&
-        pi.metadata.bookingId === bookingId &&
-        pi.amount_received === amountCents &&
-        pi.currency === currency;
-    } catch (e) {
-      console.error("Total check failed:", e);
-    }
-
-    if (!valid) {
-      // refund only a payment that was made for THIS booking
-      if (pi.status === "succeeded" && pi.metadata.bookingId === bookingId) {
-        await stripe.refunds.create({ payment_intent: pi.id });
-      }
-      return { success: false, message: "Payment could not be verified" };
-    }
-
-    const result = await prisma.booking.updateMany({
-      where: { id: bookingId, status: { in: ["IN_PROGRESS", "HELD"] } },
-      data: { status: "CONFIRMED", payment_intent_id: pi.id },
-    });
-    if (result.count === 0) return { success: true, alreadyConfirmed: true };
-
-    await sendFlightBookingConfirmationEmail(bookingId);
-    return { success: true };
-  } catch (error) {
-    console.error("confirmBookingAndNotify error:", error);
-    return { success: false, message: "Failed to confirm booking" };
-  }
+  return confirmPayment(flightPayment, bookingId, paymentIntentId);
 }

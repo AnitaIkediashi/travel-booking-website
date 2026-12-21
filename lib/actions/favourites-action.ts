@@ -54,7 +54,6 @@ export async function getFavouriteHotels(input: {
         include: {
           reviews: { select: { rating: { select: { stars: true } } } },
           rooms: {
-            where: { room_left: { gt: 0 } },
             include: { price_breakdown: { include: { currency: true } } },
           },
         },

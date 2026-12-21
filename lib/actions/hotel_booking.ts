@@ -7,12 +7,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import { getRoomQuote } from "@/helpers/query_hotels";
-import { stripe } from "../stripe";
 import { contactInfoSchema, passengerSchema } from "../zod_schema";
 import z from "zod";
 import { HotelSearchProps } from "@/types/hotel_type";
 import { HOTEL_BOOKING_PATH } from "@/utils/page_routes";
 import { getHotelTotal } from "../booking_total";
+import { confirmPayment } from "../confirm_payment";
+import { canAccessHotelBooking, grantGuestBookingAccess } from "../booking_access";
+
 
 const HOLD_MINUTES = 15;
 
@@ -35,6 +37,7 @@ type CreateBookingInput = Pick<
 export async function createHotelBooking(input: CreateBookingInput) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id ?? null;
+  
   const { roomId } = input;
   const adults = Math.min(Math.max(Math.trunc(input.adults) || 1, 1), 10);
   const children = Math.min(Math.max(Math.trunc(input.children) || 0, 0), 10);
@@ -136,6 +139,7 @@ export async function createHotelBooking(input: CreateBookingInput) {
     return { error: "Could not start your booking" };
   }
 
+  if (!userId) await grantGuestBookingAccess(bookingId);
   // redirect() throws internally, so it stays outside the try/catch
   const params = new URLSearchParams({
     bookingId,
@@ -163,6 +167,7 @@ export async function createHotelBooking(input: CreateBookingInput) {
 
 async function getEditableBooking(bookingId: string | undefined) {
   if (!bookingId) return null;
+   if (!(await canAccessHotelBooking(bookingId))) return null; 
   const booking = await prisma.hotelBooking.findUnique({
     where: { id: bookingId },
     select: { id: true, status: true, hold_expires_at: true },
@@ -174,7 +179,7 @@ async function getEditableBooking(bookingId: string | undefined) {
 }
 
 export async function getGuestsForBooking(bookingId: string | undefined) {
-  if (!bookingId) return [];
+  if (!bookingId || !(await canAccessHotelBooking(bookingId))) return []; 
   return prisma.guest.findMany({
     where: { booking_id: bookingId },
     orderBy: { guest_index: "asc" },
@@ -193,7 +198,7 @@ export async function getGuestsForBooking(bookingId: string | undefined) {
 export async function getContactInfoForHotelBooking(
   bookingId: string | undefined,
 ) {
-  if (!bookingId) return null;
+   if (!bookingId || !(await canAccessHotelBooking(bookingId))) return null; 
   return prisma.hotelBooking.findUnique({
     where: { id: bookingId },
     select: { contact_email: true, contact_phoneNo: true },
@@ -218,7 +223,10 @@ export async function saveHotelContactInfo(
 
   const booking = await getEditableBooking(bookingId);
   if (!booking)
-    return { success: false as const, errors: "Reservation expired" };
+    return {
+      success: false as const,
+      errors: "his reservation is expired or not available",
+    };
 
   await prisma.hotelBooking.update({
     where: { id: booking.id },
@@ -242,7 +250,10 @@ export async function saveGuest(
   }
   const booking = await getEditableBooking(bookingId);
   if (!booking)
-    return { success: false as const, errors: "Reservation expired" };
+    return {
+      success: false as const,
+      errors: "his reservation is expired or not available",
+    };
 
   const data = {
     first_name: validated.data.firstName,
@@ -269,79 +280,33 @@ export async function saveGuest(
   return { success: true as const, id: saved.id };
 }
 
-export async function confirmHotelBookingAndNotify(
-  bookingId: string,
-  paymentIntentId: string,
-) {
-  try {
-    const booking = await prisma.hotelBooking.findUnique({
-      where: { id: bookingId },
-      select: {
-        id: true,
-        status: true,
-        room_fee_total: true,
-        currency_code: true,
-        hold_expires_at: true,
-      },
-    });
-
-    if (!booking) return { success: false, message: "Booking not found" };
-    if (booking.status === "CONFIRMED") {
-      return { success: true, alreadyConfirmed: true }; // no duplicate email on retries
-    }
-
-    // Don't trust the client: verify the payment with Stripe
-    const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
-    const expected = Math.round(Number(booking.room_fee_total ?? 0) * 100);
-    if (pi.status !== "succeeded" || pi.amount !== expected) {
-      console.error(
-        "Payment verification failed",
-        pi.status,
-        pi.amount,
-        expected,
-      );
-      return { success: false, message: "Payment not verified" };
-    }
-
-    let valid = false;
-    try {
-      const { amountCents, currency } = await getHotelTotal(bookingId);
-      valid =
-        pi.status === "succeeded" &&
-        pi.amount === amountCents &&
-        pi.currency === currency &&
-        pi.metadata.bookingId === booking.id &&
-        pi.metadata.flowType === "hotel";
-
-    } catch (e) {
-      console.error("Total check failed:", e);
-    }
-
-    if (!valid) {
-      // refund only a payment that was made for THIS booking
-      if (pi.status === "succeeded" && pi.metadata.bookingId === booking.id) {
-        await stripe.refunds.create({ payment_intent: pi.id });
-      }
-      return { success: false, message: "Payment could not be verified" };
-    }
-
-    // Only flip IN_PROGRESS -> CONFIRMED once, even with concurrent calls
+// How a hotel booking plugs into the shared confirm routine
+const hotelPayment = {
+  flowType: "hotel" as const,
+  find: (id: string) =>
+    prisma.hotelBooking.findUnique({
+      where: { id },
+      select: { status: true, payment_intent_id: true },
+    }),
+  total: getHotelTotal,
+  // Only flips IN_PROGRESS -> CONFIRMED once, even with concurrent calls
+  markConfirmed: async (id: string, paymentIntentId: string) => {
     const updated = await prisma.hotelBooking.updateMany({
-      where: { id: bookingId, status: "IN_PROGRESS" },
+      where: { id, status: "IN_PROGRESS" },
       data: {
         status: "CONFIRMED",
         hold_expires_at: null,
         payment_intent_id: paymentIntentId,
       },
     });
-    if (updated.count === 0) return { success: true, alreadyConfirmed: true };
+    return updated.count;
+  },
+  notify: sendHotelBookingConfirmationEmail,
+};
 
-    // never throws: logs and returns on failure, so a mail problem can't fail the booking
-    await sendHotelBookingConfirmationEmail(bookingId);
-
-    return { success: true };
-  } catch (error) {
-    console.error("confirmHotelBookingAndNotify error:", error);
-    return { success: false, message: "Failed to confirm booking" };
-  }
+export async function confirmHotelBookingAndNotify(
+  bookingId: string,
+  paymentIntentId: string,
+) {
+  return confirmPayment(hotelPayment, bookingId, paymentIntentId);
 }

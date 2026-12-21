@@ -1,3 +1,4 @@
+import "dotenv/config"; // tsx does not load .env by itself
 import { prisma } from "../lib/prisma";
 import { faker } from "@faker-js/faker";
 

@@ -26,11 +26,16 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getServerSession(authOptions);
-  const profile = session?.user?.id ? await getProfile(session.user.id) : null;
-  const saved = (await cookies()).get(CURRENCY_COOKIE)?.value;
-  const initial = isCurrencyCode(saved) ? saved : DEFAULT_CURRENCY;
-  const rates = await getRates();
+    const [session, cookieStore, rates] = await Promise.all([
+      getServerSession(authOptions),
+      cookies(),
+      getRates(),
+    ]);
+    const profile = session?.user?.id
+      ? await getProfile(session.user.id)
+      : null;
+    const saved = cookieStore.get(CURRENCY_COOKIE)?.value;
+    const initial = isCurrencyCode(saved) ? saved : DEFAULT_CURRENCY;;
   return (
     <html lang="en">
       <body className={`${montserrat.variable}  antialiased min-h-screen`}>

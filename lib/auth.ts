@@ -58,7 +58,7 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       // First sign-in: stamp the DB user id onto the token
       if (user) {
         token.id = user.id;
@@ -73,7 +73,9 @@ export const authOptions: NextAuthOptions = {
       delete (token as JWT & { phoneNo?: unknown }).phoneNo;
 
       // Keep image URLs fresh from the DB on every request
-      if (token.id) {
+      // Only read the DB when the images can have changed: at sign-in
+      // or when the app calls useSession().update()
+      if (token.id && (user || trigger === "update")) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id },
           select: { image: true, coverImage: true },

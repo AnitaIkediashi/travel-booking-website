@@ -1,4 +1,4 @@
-
+import "dotenv/config";
 import { prisma } from "../lib/prisma";
 import { prewarmFlights } from "./create_ten_days_flight_ahead";
 import { cleanupExpiredFlights } from "./flight_search";
@@ -15,4 +15,3 @@ main()
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());
-

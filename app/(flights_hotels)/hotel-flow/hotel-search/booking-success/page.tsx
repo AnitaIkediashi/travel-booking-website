@@ -1,4 +1,5 @@
-import { decryptObject } from "@/utils/crypto";
+import { readSuccessToken } from "@/utils/secure_link";
+import { canAccessHotelBooking } from "@/lib/booking_access";
 import { prisma } from "@/lib/prisma";
 import { HotelBookingSuccess } from "@/components/sections/hotels/hotel_booking_success";
 import { classStyle } from "@/utils/inputClassName";
@@ -6,7 +7,7 @@ import { classStyle } from "@/utils/inputClassName";
 type HotelPayload = {
   flowType: "hotel";
   bookingId: string | undefined;
-  // paymentIntentId: string;
+  iat: number;
 };
 
 const HotelBookingSuccessPage = async ({
@@ -17,21 +18,35 @@ const HotelBookingSuccessPage = async ({
   const encrypted = (await searchParams).bookingId;
   if (!encrypted) return <div className={classStyle}>Invalid Booking</div>;
 
-  const payload = decryptObject<HotelPayload>(decodeURIComponent(encrypted));
+  const payload = readSuccessToken<HotelPayload>(encrypted);
+  if (!payload) {
+    return (
+      <div className={classStyle}>This link is invalid or has expired</div>
+    );
+  }
 
   if (payload.flowType !== "hotel" || !payload.bookingId) {
     return <div className={classStyle}>Unknown Booking Type</div>;
+  }
+
+  // The link alone is not enough: must be the owner (or the guest's own browser)
+  if (!(await canAccessHotelBooking(payload.bookingId))) {
+    return <div className={classStyle}>Booking not found</div>;
   }
 
   const booking = await prisma.hotelBooking.findUnique({
     where: { id: payload.bookingId },
     include: {
       guests: { orderBy: { guest_index: "asc" } },
-      booking_rooms: { include: { room: { include: { hotel: true } } } },    
+      booking_rooms: { include: { room: { include: { hotel: true } } } },
     },
   });
 
-  if (!booking || booking.status !== "CONFIRMED") {
+  if (
+    !booking ||
+    booking.status !== "CONFIRMED" ||
+    booking.booking_rooms.length === 0
+  ) {
     return <div className={classStyle}>Booking not found</div>;
   }
 
@@ -49,12 +64,12 @@ const HotelBookingSuccessPage = async ({
           roomType: br.room.room_type,
           checkin: br.checkin_time,
           checkout: br.checkout_time,
-          bedCount: br.room.bed_count
+          bedCount: br.room.bed_count,
         })),
         paymentIntentId: booking.payment_intent_id ?? booking.id,
       }}
     />
   );
-};
+};;
 
 export default HotelBookingSuccessPage;

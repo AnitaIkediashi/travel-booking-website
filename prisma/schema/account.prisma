@@ -31,11 +31,12 @@ model PasswordResetToken {
 }
 
 model OtpToken {
-  id      String   @id @default(cuid())
-  email   String 
-  otp     String
-  expires DateTime
-  used    Boolean  @default(false)
+  id       String   @id @default(cuid())
+  email    String
+  otp      String
+  expires  DateTime
+  used     Boolean  @default(false)
+  attempts Int      @default(0)
 
   @@index([email])
   @@map("otp_tokens")
