@@ -8,7 +8,6 @@ export const CURRENCIES = [
   { code: "USD", name: "US Dollar", flag: "us" },
   { code: "GBP", name: "British Pound", flag: "gb" },
   { code: "EUR", name: "Euro", flag: "eu" },
-  { code: "GHS", name: "Ghanaian Cedi", flag: "gh" },
   { code: "KES", name: "Kenyan Shilling", flag: "ke" },
   { code: "ZAR", name: "South African Rand", flag: "za" },
   { code: "AED", name: "UAE Dirham", flag: "ae" },
